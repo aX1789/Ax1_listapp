@@ -205,7 +205,7 @@
                         <svg class="w-3.5 h-3.5 theme-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Пошук за назвою чи коментарем..." class="w-full bg-dark-800 border theme-border focus:border-indigo-500 rounded-xl pl-8 pr-7 py-1 text-xs outline-none transition">
+                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Пошук у списку..." class="w-full bg-dark-800 border theme-border focus:border-indigo-500 rounded-xl pl-8 pr-7 py-1 text-xs outline-none transition">
                         <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 theme-text-muted hover:text-indigo-400">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
@@ -215,11 +215,11 @@
                         <option value="default">За замовчуванням</option>
                         <option value="rating-desc">Оцінка ↓</option>
                         <option value="rating-asc">Оцінка ↑</option>
-                        <option value="alpha">За назвою</option>
+                        <option value="alpha">Назва</option>
                     </select>
 
                     <button onclick="requestAddColumn()" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-semibold whitespace-nowrap transition active:scale-95">
-                        <span>+ Додати стовпчик</span>
+                        <span>+ Додати стовпчик (жанр)</span>
                     </button>
 
                     <!-- Керування кастомною категорією -->
@@ -251,18 +251,18 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНЕ ВІКНО 1: ДЕТАЛІ КАРТКИ -->
+    <!-- МОДАЛЬНЕ ВІКНО 1: ДЕТАЛІ / РЕДАГУВАННЯ КАРТКИ -->
     <div id="item-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'item-modal')">
         <div class="bg-dark-850 border theme-border rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden modal-animate flex flex-col max-h-[92vh]">
             <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between bg-dark-900/60">
-                <span id="modal-category-badge" class="text-xs font-semibold uppercase tracking-wider text-indigo-400">🎬 Фільми</span>
+                <span id="modal-category-badge" class="text-xs font-semibold uppercase tracking-wider text-indigo-400">🎌 Аніме</span>
                 <button onclick="closeModal('item-modal')" class="p-1.5 rounded-lg theme-text-muted hover:text-indigo-400 hover:bg-dark-800 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4">
-                <!-- Верхній блок: Постер + Назва та Автопошук -->
+                <!-- Верхній блок: Постер + Назва та Живий пошук -->
                 <div class="flex flex-col sm:flex-row gap-4">
                     <div class="w-28 sm:w-32 h-36 sm:h-40 rounded-xl bg-dark-900 border theme-border overflow-hidden shrink-0 mx-auto sm:mx-0 relative">
                         <img id="edit-poster-preview" src="" alt="Обкладинка" class="w-full h-full object-cover hidden" onerror="handleModalPosterError(this)">
@@ -272,21 +272,35 @@
                         </div>
                     </div>
 
-                    <div class="flex-1 space-y-3">
-                        <div class="relative">
-                            <label class="block text-xs font-medium theme-text-muted mb-1">Назва</label>
+                    <div class="flex-1 space-y-2.5">
+                        <div>
+                            <label class="block text-xs font-medium theme-text-muted mb-1">Назва тайтлу</label>
+                            <input type="text" id="edit-item-title" class="w-full bg-dark-900 border theme-border focus:border-indigo-500 rounded-xl px-3 py-2 text-sm font-semibold outline-none transition" placeholder="Введіть назву...">
+                        </div>
+
+                        <!-- Панель пошуку постера з явним вибором джерела -->
+                        <div class="relative bg-dark-900/70 p-2.5 rounded-xl border theme-border space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-indigo-400">🔍 Пошук обкладинки та інфо</span>
+                                <select id="modal-api-source" class="bg-dark-800 border theme-border rounded-lg px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer focus:border-indigo-500">
+                                    <option value="anime">🎌 Аніме (AniList)</option>
+                                    <option value="movies">🎬 Фільми/Серіали (TVMaze)</option>
+                                    <option value="games">🎮 Ігри (Steam)</option>
+                                </select>
+                            </div>
                             <div class="flex gap-1.5">
-                                <input type="text" id="edit-item-title" class="w-full bg-dark-900 border theme-border focus:border-indigo-500 rounded-xl px-3 py-2 text-sm font-semibold outline-none transition" placeholder="Введіть назву...">
-                                <button type="button" onclick="searchApiInModal()" id="modal-api-search-btn" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-semibold shrink-0 transition flex items-center gap-1">
-                                    <span>🔍 Автопошук інфо</span>
+                                <input type="text" id="modal-search-query" onkeydown="if(event.key==='Enter'){event.preventDefault();searchApiInModal();}" placeholder="Напр. One Piece або Ванпіс..." class="w-full bg-dark-850 border theme-border focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs outline-none transition">
+                                <button type="button" onclick="searchApiInModal()" id="modal-api-search-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1">
+                                    <span>Знайти</span>
                                 </button>
                             </div>
-                            <!-- Випадаючий список API у модалці -->
-                            <div id="modal-api-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-dark-900 border theme-border rounded-xl shadow-2xl z-30 max-h-52 overflow-y-auto divide-y divide-zinc-800/60"></div>
+
+                            <!-- Результати пошуку в модалці -->
+                            <div id="modal-api-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-dark-900 border theme-border rounded-xl shadow-2xl z-30 max-h-56 overflow-y-auto divide-y divide-zinc-800/60"></div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium theme-text-muted mb-1">Посилання на постер (URL) та рік / інфо</label>
+                            <label class="block text-[11px] font-medium theme-text-muted mb-1">Посилання на постер (URL) та Рік / Серії</label>
                             <div class="grid grid-cols-3 gap-2">
                                 <input type="url" id="edit-item-poster" oninput="updatePosterPreview(this.value)" placeholder="https://... (постер)" class="col-span-2 bg-dark-900 border theme-border focus:border-indigo-500 rounded-xl px-3 py-1.5 text-xs outline-none transition">
                                 <input type="text" id="edit-item-meta" placeholder="2024 • 12 сер." class="bg-dark-900 border theme-border focus:border-indigo-500 rounded-xl px-2.5 py-1.5 text-xs outline-none transition">
@@ -378,9 +392,9 @@
                         <div>
                             <label class="block font-medium theme-text-muted mb-1">Тема картки</label>
                             <select id="share-theme-select" onchange="renderShareCardCanvas()" class="w-full bg-dark-900 border theme-border rounded-xl px-2.5 py-2 text-xs font-medium outline-none focus:border-indigo-500">
-                                <option value="premium">Темна класика</option>
-                                <option value="cyberpunk">Кіберпанк неон</option>
-                                <option value="gold">Золотий преміум</option>
+                                <option value="premium">Dark Neon</option>
+                                <option value="cyberpunk">Cyberpunk</option>
+                                <option value="gold">Gold Luxury</option>
                             </select>
                         </div>
                     </div>
@@ -454,15 +468,14 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium theme-text-muted mb-1.5">Назва категорії</label>
-                    <input type="text" id="new-cat-name" placeholder="Наприклад: Книги, Манґа, Музика..." class="w-full bg-dark-900 border theme-border rounded-xl px-3.5 py-2 text-sm outline-none focus:border-indigo-500">
+                    <input type="text" id="new-cat-name" placeholder="Наприклад: Книги, Манґа, Серіали..." class="w-full bg-dark-900 border theme-border rounded-xl px-3.5 py-2 text-sm outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium theme-text-muted mb-1.5">Автопошук постерів</label>
+                    <label class="block text-xs font-medium theme-text-muted mb-1.5">База для автопошуку постерів</label>
                     <select id="new-cat-api" class="w-full bg-dark-900 border theme-border rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500">
-                        <option value="none">Вручну (без автопошуку)</option>
-                        <option value="jikan">Аніме / Манґа (Jikan / MyAnimeList)</option>
-                        <option value="tvmaze">Фільми / Серіали (TVMaze)</option>
-                        <option value="steam">Ігри (CheapShark + Steam)</option>
+                        <option value="anime">🎌 Аніме (AniList)</option>
+                        <option value="movies">🎬 Фільми / Серіали (TVMaze)</option>
+                        <option value="games">🎮 Ігри (Steam)</option>
                     </select>
                 </div>
             </div>
@@ -552,12 +565,12 @@
         // ==========================================
         // 1. КОНФІГУРАЦІЯ ТА СТАРТОВІ ДАНІ
         // ==========================================
-        const STORAGE_KEY = 'mediashelf_data_v1';
-        const LEGACY_KEYS = ['mediashelf_data_v2', 'mediashelf_tracker_v2', 'mediashelf_tracker_v1'];
+        const STORAGE_KEY = 'mediashelf_v2_data';
+        const LEGACY_KEYS = ['mediashelf_data_v1', 'mediashelf_data_v2', 'mediashelf_tracker_v2', 'mediashelf_tracker_v1'];
         const CLOUD_CONFIG_KEY = 'mediashelf_cloud_cfg_v1';
 
         const STATUS_CONFIG = {
-            all:       { label: 'Всі', icon: '📋', badgeClass: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
+            all:       { label: 'Усі', icon: '📋', badgeClass: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
             watching:  { label: 'Дивлюсь / Граю', icon: '▶️', badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30' },
             planned:   { label: 'Заплановано', icon: '📌', badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
             completed: { label: 'Завершено', icon: '✅', badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
@@ -580,20 +593,20 @@
                     id: 'cat-anime',
                     name: 'Аніме',
                     icon: '🎌',
-                    apiType: 'jikan',
+                    apiType: 'anime',
                     isDefault: true,
                     columns: [
                         {
                             id: 'col-anime-1',
-                            title: 'Сьонен / Екшн',
+                            title: 'Сьонен',
                             items: [
                                 {
                                     id: 'item-1',
-                                    title: 'One Piece (Ван Піс)',
+                                    title: 'One Piece',
                                     rating: 10,
                                     status: 'watching',
-                                    poster: 'https://cdn.myanimelist.net/images/anime/6/73245.jpg',
-                                    meta: '1999 • 1100+ сер.',
+                                    poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-YCDoj1EkAxFn.jpg',
+                                    meta: '1999 • Епічний сьонен',
                                     comment: 'Легендарна пригода, світ і персонажі прописані неймовірно глибоко.'
                                 },
                                 {
@@ -601,26 +614,31 @@
                                     title: 'Attack on Titan',
                                     rating: 10,
                                     status: 'favorite',
-                                    poster: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg',
+                                    poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-73IhOXpJZiMF.jpg',
                                     meta: '2013 • 25 сер.',
-                                    comment: 'Шедевр сюжетних поворотів.'
+                                    comment: 'Шедевр сюжетних поворотів та постановки.'
                                 }
                             ]
                         },
                         {
                             id: 'col-anime-2',
-                            title: 'Драма / Фентезі',
+                            title: 'Сейнен / Фентезі',
                             items: [
                                 {
                                     id: 'item-3',
                                     title: 'Frieren: Beyond Journey\'s End',
                                     rating: 10,
                                     status: 'completed',
-                                    poster: 'https://cdn.myanimelist.net/images/anime/1015/138006.jpg',
+                                    poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-n1fmjQv4J6r5.jpg',
                                     meta: '2023 • 28 сер.',
-                                    comment: 'Дуже атмосферне та спокійне фентезі.'
+                                    comment: 'Дуже атмосферне та спокійне фентезі про плин часу.'
                                 }
                             ]
+                        },
+                        {
+                            id: 'col-anime-3',
+                            title: 'Ісекай',
+                            items: []
                         }
                     ]
                 },
@@ -628,7 +646,7 @@
                     id: 'cat-movies',
                     name: 'Фільми та Серіали',
                     icon: '🎬',
-                    apiType: 'tvmaze',
+                    apiType: 'movies',
                     isDefault: true,
                     columns: [
                         {
@@ -667,24 +685,15 @@
                     id: 'cat-games',
                     name: 'Ігри',
                     icon: '🎮',
-                    apiType: 'steam',
+                    apiType: 'games',
                     isDefault: true,
                     columns: [
                         {
                             id: 'col-game-1',
-                            title: 'Виживання / RPG',
+                            title: 'Екшн / RPG',
                             items: [
                                 {
                                     id: 'item-6',
-                                    title: 'Valheim',
-                                    rating: 9,
-                                    status: 'favorite',
-                                    poster: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/header.jpg',
-                                    meta: 'Steam',
-                                    comment: 'Атмосфера вікінгів, будівництво баз і дослідження морів.'
-                                },
-                                {
-                                    id: 'item-7',
                                     title: 'The Witcher 3: Wild Hunt',
                                     rating: 10,
                                     status: 'completed',
@@ -696,7 +705,22 @@
                         },
                         {
                             id: 'col-game-2',
-                            title: 'Онлайн / Кіберспорт',
+                            title: 'Виживання',
+                            items: [
+                                {
+                                    id: 'item-7',
+                                    title: 'Valheim',
+                                    rating: 9,
+                                    status: 'favorite',
+                                    poster: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/header.jpg',
+                                    meta: 'Steam',
+                                    comment: 'Атмосфера вікінгів, будівництво баз і дослідження морів.'
+                                }
+                            ]
+                        },
+                        {
+                            id: 'col-game-3',
+                            title: 'Кіберспорт',
                             items: [
                                 {
                                     id: 'item-8',
@@ -721,14 +745,27 @@
         let sortMode = 'default';
         let activeAddColumnId = null;
         let quickSelectedMeta = { poster: '', meta: '' };
+        let quickSelectedSource = 'anime';
         let editingContext = null;
         let draggedItem = null;
         let apiSearchTimer = null;
         let shareSelectedIds = [];
 
         // ==========================================
-        // 2. ЗБЕРЕЖЕННЯ ДАНИХ
+        // 2. ЗБЕРЕЖЕННЯ ТА МІГРАЦІЯ ДАНИХ
         // ==========================================
+        function normalizeApiSource(cat) {
+            if (!cat) return 'anime';
+            const raw = (cat.apiType || '').toLowerCase();
+            if (raw === 'anime' || raw === 'jikan') return 'anime';
+            if (raw === 'movies' || raw === 'tvmaze') return 'movies';
+            if (raw === 'games' || raw === 'steam') return 'games';
+            const nameLower = `${cat.id || ''} ${cat.name || ''}`.toLowerCase();
+            if (nameLower.includes('фільм') || nameLower.includes('серіал') || nameLower.includes('movie')) return 'movies';
+            if (nameLower.includes('ігр') || nameLower.includes('game')) return 'games';
+            return 'anime';
+        }
+
         function loadData() {
             try {
                 let saved = localStorage.getItem(STORAGE_KEY);
@@ -745,12 +782,7 @@
                     const parsed = JSON.parse(saved);
                     if (parsed && Array.isArray(parsed.categories) && parsed.categories.length > 0) {
                         parsed.categories.forEach(cat => {
-                            if (!cat.apiType || (cat.id === 'cat-games' && cat.apiType === 'none')) {
-                                if (cat.id === 'cat-anime') cat.apiType = 'jikan';
-                                else if (cat.id === 'cat-movies') cat.apiType = 'tvmaze';
-                                else if (cat.id === 'cat-games') cat.apiType = 'steam';
-                                else cat.apiType = 'none';
-                            }
+                            cat.apiType = normalizeApiSource(cat);
                             cat.columns.forEach(col => {
                                 col.items.forEach(item => {
                                     if (!item.status) item.status = item.rating > 0 ? 'completed' : 'planned';
@@ -953,17 +985,13 @@
                 ).join('');
 
                 const isAddingHere = activeAddColumnId === col.id;
-                const hasApi = activeCat.apiType && activeCat.apiType !== 'none';
-                const apiHint = activeCat.apiType === 'steam'
-                    ? 'Введи назву гри англійською (напр. Witcher)...'
-                    : (hasApi ? 'Введи назву (пошук бази)...' : 'Впиши назву...');
 
                 return `
                     <section data-col-id="${col.id}"
                         ondragover="handleDragOver(event, '${col.id}')"
                         ondragleave="handleDragLeave(event, '${col.id}')"
                         ondrop="handleDrop(event, '${col.id}')"
-                        class="${isListView ? 'w-full' : 'w-[86vw] sm:w-[330px] shrink-0 max-h-full snap-center'} bg-dark-900/95 border theme-border rounded-2xl flex flex-col shadow-xl transition-colors">
+                        class="${isListView ? 'w-full' : 'w-[86vw] sm:w-[335px] shrink-0 max-h-full snap-center'} bg-dark-900/95 border theme-border rounded-2xl flex flex-col shadow-xl transition-colors">
 
                         <!-- Шапка стовпчика -->
                         <div class="px-3.5 py-2.5 border-b theme-border flex items-center justify-between gap-2 group">
@@ -995,21 +1023,32 @@
                         <div class="p-2.5 pt-1 border-t theme-border">
                             ${isAddingHere ? `
                                 <form onsubmit="submitQuickAdd(event, '${col.id}')" class="bg-dark-850 border border-indigo-500/50 rounded-xl p-2.5 space-y-2 shadow-inner relative">
-                                    <div class="relative">
+                                    <!-- Явний вибір бази пошуку постера -->
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="text-[10px] font-semibold theme-text-muted">База постерів:</span>
+                                        <select id="quick-api-source-${col.id}" onchange="onQuickSourceChange(this.value, '${col.id}')" class="bg-dark-900 border theme-border rounded-lg px-2 py-0.5 text-[11px] font-semibold text-indigo-400 outline-none cursor-pointer">
+                                            <option value="anime" ${quickSelectedSource === 'anime' ? 'selected' : ''}>🎌 Аніме</option>
+                                            <option value="movies" ${quickSelectedSource === 'movies' ? 'selected' : ''}>🎬 Фільми/Серіали</option>
+                                            <option value="games" ${quickSelectedSource === 'games' ? 'selected' : ''}>🎮 Ігри</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="relative flex gap-1">
                                         <input type="text" id="quick-title-${col.id}" required autocomplete="off"
                                             oninput="handleQuickApiInput(this.value, '${col.id}')"
-                                            placeholder="${apiHint}" 
+                                            placeholder="Введи назву (напр. One Piece або Ванпіс)..." 
                                             class="w-full bg-dark-900 border theme-border focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs outline-none">
+                                        <button type="button" onclick="triggerImmediateQuickSearch('${col.id}')" title="Шукати постер зараз" class="px-2 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border theme-border text-xs shrink-0">🔍</button>
 
                                         <!-- Випадаючий список API підказок -->
-                                        <div id="quick-api-dropdown-${col.id}" class="hidden absolute left-0 right-0 bottom-full mb-1 bg-dark-900 border theme-border rounded-xl shadow-2xl z-30 max-h-56 overflow-y-auto divide-y divide-zinc-800/60"></div>
+                                        <div id="quick-api-dropdown-${col.id}" class="hidden absolute left-0 right-0 bottom-full mb-1.5 bg-dark-900 border theme-border rounded-xl shadow-2xl z-30 max-h-60 overflow-y-auto divide-y divide-zinc-800/60"></div>
                                     </div>
 
                                     <div id="quick-selected-preview-${col.id}" class="hidden flex items-center gap-2 bg-dark-900/90 p-1.5 rounded-lg border theme-border">
-                                        <img id="quick-preview-img-${col.id}" src="" class="w-10 h-10 object-cover rounded">
+                                        <img id="quick-preview-img-${col.id}" src="" class="w-10 h-12 object-cover rounded">
                                         <div class="min-w-0 flex-1">
                                             <p id="quick-preview-meta-${col.id}" class="text-[10px] text-indigo-400 truncate"></p>
-                                            <p class="text-[10px] theme-text-muted">Обкладинку підтягнуто ✓</p>
+                                            <p class="text-[10px] text-emerald-400">Обкладинку підтягнуто ✓</p>
                                         </div>
                                         <button type="button" onclick="clearQuickMeta('${col.id}')" class="text-xs theme-text-muted hover:text-red-400 px-1">✕</button>
                                     </div>
@@ -1057,7 +1096,7 @@
                 <div class="${isListView ? 'w-full' : 'w-[80vw] sm:w-[300px] shrink-0 snap-center'}">
                     <button onclick="requestAddColumn()" class="w-full py-3.5 px-4 rounded-2xl bg-dark-900/50 hover:bg-dark-900 border border-dashed theme-border hover:border-indigo-500/50 theme-text-muted hover:text-indigo-400 text-sm font-medium flex items-center justify-center gap-2 transition group">
                         <span class="w-6 h-6 rounded-lg bg-dark-800 group-hover:bg-indigo-500/20 flex items-center justify-center text-indigo-400 transition">+</span>
-                        <span>+ Додати стовпчик</span>
+                        <span>+ Додати стовпчик (жанр)</span>
                     </button>
                 </div>
             `;
@@ -1212,78 +1251,163 @@
         }
 
         // ==========================================
-        // 5. ЖИВИЙ ПОШУК ПО API (JIKAN / TVMAZE / CHEAPSHARK STEAM)
+        // 5. ПЕРЕКЛАД КИРИЛИЦІ ТА ПОШУК ПО API (ANILIST / TVMAZE / CHEAPSHARK STEAM)
         // ==========================================
-        async function searchGames(query) {
-            if (!query || query.trim().length < 2) return [];
+        async function translateCyrillicToEnglish(query) {
+            const cleaned = query.trim();
+            if (!/[а-яА-ЯіІїЇєЄґҐ]/.test(cleaned)) {
+                return cleaned;
+            }
             try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3500);
                 const res = await fetch(
-                    `https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query.trim())}&limit=8`
+                    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleaned)}&langpair=uk|en`,
+                    { signal: controller.signal }
                 );
-                if (!res.ok) throw new Error('CheapShark API error');
+                clearTimeout(timeoutId);
+                if (!res.ok) return cleaned;
                 const data = await res.json();
+                const translated = data?.responseData?.translatedText;
+                if (translated && typeof translated === 'string' && !translated.includes('MYMEMORY WARNING')) {
+                    return translated.trim();
+                }
+            } catch (e) {
+                console.warn('Не вдалося перекласти запит, шукаємо за оригіналом:', e);
+            }
+            return cleaned;
+        }
 
-                return (Array.isArray(data) ? data : []).map((game) => {
-                    const poster = game.steamAppID
-                        ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.steamAppID}/header.jpg`
-                        : (game.thumb || '');
-                    return {
-                        title: game.external,
-                        poster: poster,
-                        meta: game.cheapest ? `від $${game.cheapest}` : 'Steam'
-                    };
-                });
+        async function searchAnimeAniList(query) {
+            const graphqlQuery = `
+                query ($search: String) {
+                    Page(perPage: 6) {
+                        media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+                            title {
+                                romaji
+                                english
+                            }
+                            coverImage {
+                                large
+                            }
+                            startDate {
+                                year
+                            }
+                            episodes
+                        }
+                    }
+                }
+            `;
+            const res = await fetch('https://graphql.anilist.co', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    query: graphqlQuery,
+                    variables: { search: query }
+                })
+            });
+            if (!res.ok) throw new Error('AniList HTTP ' + res.status);
+            const json = await res.json();
+            const mediaList = json?.data?.Page?.media || [];
+            return mediaList.map(m => {
+                const title = m.title?.english || m.title?.romaji || 'Без назви';
+                const year = m.startDate?.year ? String(m.startDate.year) : '';
+                const eps = m.episodes ? `${m.episodes} сер.` : '';
+                const meta = [year, eps].filter(Boolean).join(' • ');
+                return {
+                    title,
+                    poster: m.coverImage?.large || '',
+                    meta: meta || 'Аніме'
+                };
+            });
+        }
+
+        async function searchMoviesTvMaze(query) {
+            const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+            if (!res.ok) throw new Error('TVMaze HTTP ' + res.status);
+            const json = await res.json();
+            return (Array.isArray(json) ? json : []).slice(0, 6).map(entry => {
+                const show = entry.show || {};
+                const year = show.premiered ? show.premiered.slice(0, 4) : '';
+                const status = show.status || '';
+                const meta = [year, status].filter(Boolean).join(' • ');
+                return {
+                    title: show.name || 'Без назви',
+                    poster: show.image?.medium || show.image?.original || '',
+                    meta: meta || 'Фільм / Серіал'
+                };
+            });
+        }
+
+        async function searchGamesCheapShark(query) {
+            const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=6`);
+            if (!res.ok) throw new Error('CheapShark HTTP ' + res.status);
+            const data = await res.json();
+            return (Array.isArray(data) ? data : []).map(game => {
+                const poster = game.steamAppID
+                    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.steamAppID}/header.jpg`
+                    : (game.thumb || '');
+                return {
+                    title: game.external || 'Без назви',
+                    poster,
+                    meta: game.cheapest ? `від $${game.cheapest}` : 'Steam'
+                };
+            });
+        }
+
+        async function fetchMediaSuggestions(rawQuery, sourceType) {
+            if (!rawQuery || rawQuery.trim().length < 2) return { items: [], translatedFrom: null, error: false };
+
+            const original = rawQuery.trim();
+            const searchTerm = await translateCyrillicToEnglish(original);
+            const translatedFrom = searchTerm.toLowerCase() !== original.toLowerCase() ? searchTerm : null;
+
+            try {
+                let items = [];
+                if (sourceType === 'anime') {
+                    items = await searchAnimeAniList(searchTerm);
+                    if (!items.length && translatedFrom) {
+                        items = await searchAnimeAniList(original);
+                    }
+                } else if (sourceType === 'movies') {
+                    items = await searchMoviesTvMaze(searchTerm);
+                    if (!items.length && translatedFrom) {
+                        items = await searchMoviesTvMaze(original);
+                    }
+                } else if (sourceType === 'games') {
+                    items = await searchGamesCheapShark(searchTerm);
+                    if (!items.length && translatedFrom) {
+                        items = await searchGamesCheapShark(original);
+                    }
+                }
+                return { items, translatedFrom, error: false };
             } catch (err) {
-                console.error('Помилка пошуку ігор:', err);
-                return [];
+                console.error('Помилка запиту до медіа-API:', err);
+                return { items: [], translatedFrom, error: true };
             }
         }
 
-        async function fetchMediaSuggestions(query, apiType) {
-            if (!query || query.trim().length < 2 || !apiType || apiType === 'none') return [];
-
-            try {
-                if (apiType === 'jikan') {
-                    const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query.trim())}&limit=6`);
-                    if (!res.ok) return [];
-                    const json = await res.json();
-                    return (json.data || []).map(anime => ({
-                        title: anime.title_english || anime.title,
-                        poster: anime.images?.jpg?.image_url || '',
-                        meta: `${anime.year || (anime.aired?.prop?.from?.year || '')} ${anime.episodes ? `• ${anime.episodes} сер.` : ''}`.trim()
-                    }));
-                }
-
-                if (apiType === 'tvmaze') {
-                    const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query.trim())}`);
-                    if (!res.ok) return [];
-                    const json = await res.json();
-                    return (json || []).slice(0, 6).map(entry => {
-                        const show = entry.show;
-                        const year = show.premiered ? show.premiered.slice(0, 4) : '';
-                        const status = show.status ? `• ${show.status}` : '';
-                        return {
-                            title: show.name,
-                            poster: show.image?.medium || show.image?.original || '',
-                            meta: `${year} ${status}`.trim() || 'Серіал / Шоу'
-                        };
-                    });
-                }
-
-                if (apiType === 'steam') {
-                    return await searchGames(query);
-                }
-            } catch (e) {
-                console.warn('API пошук недоступний:', e);
+        function onQuickSourceChange(newSource, colId) {
+            quickSelectedSource = newSource;
+            const input = document.getElementById(`quick-title-${colId}`);
+            if (input && input.value.trim().length >= 2) {
+                triggerImmediateQuickSearch(colId);
             }
-            return [];
+        }
+
+        function triggerImmediateQuickSearch(colId) {
+            clearTimeout(apiSearchTimer);
+            const input = document.getElementById(`quick-title-${colId}`);
+            if (input) runQuickSearch(input.value, colId);
         }
 
         function handleQuickApiInput(val, colId) {
             clearTimeout(apiSearchTimer);
-            const activeCat = getActiveCategory();
             const dropdown = document.getElementById(`quick-api-dropdown-${colId}`);
-            if (!dropdown || !activeCat.apiType || activeCat.apiType === 'none') return;
+            if (!dropdown) return;
 
             if (val.trim().length < 2) {
                 dropdown.classList.add('hidden');
@@ -1291,35 +1415,52 @@
                 return;
             }
 
-            apiSearchTimer = setTimeout(async () => {
-                dropdown.innerHTML = `<div class="p-2.5 text-xs theme-text-muted text-center">⏳ Пошук у базі...</div>`;
-                dropdown.classList.remove('hidden');
+            apiSearchTimer = setTimeout(() => {
+                runQuickSearch(val, colId);
+            }, 420);
+        }
 
-                try {
-                    const results = await fetchMediaSuggestions(val, activeCat.apiType);
-                    if (!results.length) {
-                        dropdown.innerHTML = `<div class="p-2.5 text-[11px] theme-text-muted text-center">Нічого не знайдено (спробуй англійську назву)</div>`;
-                        setTimeout(() => {
-                            if (dropdown) dropdown.classList.add('hidden');
-                        }, 1800);
-                        return;
-                    }
+        async function runQuickSearch(val, colId) {
+            const dropdown = document.getElementById(`quick-api-dropdown-${colId}`);
+            const sourceEl = document.getElementById(`quick-api-source-${colId}`);
+            if (!dropdown || val.trim().length < 2) return;
 
-                    dropdown.innerHTML = results.map(r => `
-                        <button type="button" onclick='selectQuickSuggestion(${JSON.stringify(r).replace(/'/g, "&#39;")}, "${colId}")'
-                            class="w-full p-2 flex items-center gap-2 hover:bg-dark-800 text-left transition">
-                            ${r.poster ? `<img src="${escapeHtml(r.poster)}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded shrink-0 bg-dark-800">` : `<div class="w-10 h-10 bg-dark-800 rounded shrink-0"></div>`}
-                            <div class="min-w-0 flex-1">
-                                <p class="text-xs font-semibold truncate">${escapeHtml(r.title)}</p>
-                                <p class="text-[10px] theme-text-muted truncate">${escapeHtml(r.meta)}</p>
-                            </div>
-                        </button>
-                    `).join('');
-                    dropdown.classList.remove('hidden');
-                } catch (err) {
-                    dropdown.classList.add('hidden');
+            const sourceType = sourceEl ? sourceEl.value : quickSelectedSource;
+            dropdown.innerHTML = `<div class="p-2.5 text-xs theme-text-muted text-center">⏳ Пошук обкладинок...</div>`;
+            dropdown.classList.remove('hidden');
+
+            try {
+                const { items, translatedFrom, error } = await fetchMediaSuggestions(val, sourceType);
+                if (!document.getElementById(`quick-api-dropdown-${colId}`)) return;
+
+                if (error) {
+                    dropdown.innerHTML = `<div class="p-2.5 text-[11px] text-rose-400 text-center">⚠️ Помилка з'єднання з базою. Спробуй ще раз.</div>`;
+                    return;
                 }
-            }, 400);
+
+                if (!items.length) {
+                    dropdown.innerHTML = `<div class="p-2.5 text-[11px] theme-text-muted text-center">Нічого не знайдено${translatedFrom ? ` (запит: «${escapeHtml(translatedFrom)}»)` : ''}. Спробуй іншу назву або базу.</div>`;
+                    return;
+                }
+
+                const headerNote = translatedFrom
+                    ? `<div class="px-2.5 py-1 bg-dark-950/70 text-[10px] text-indigo-400">Перекладено як: <b>${escapeHtml(translatedFrom)}</b></div>`
+                    : '';
+
+                dropdown.innerHTML = headerNote + items.map(r => `
+                    <button type="button" onclick='selectQuickSuggestion(${JSON.stringify(r).replace(/'/g, "&#39;")}, "${colId}")'
+                        class="w-full p-2 flex items-center gap-2 hover:bg-dark-800 text-left transition">
+                        ${r.poster ? `<img src="${escapeHtml(r.poster)}" onerror="this.style.display='none'" class="w-10 h-12 object-cover rounded shrink-0 bg-dark-800">` : `<div class="w-10 h-12 bg-dark-800 rounded shrink-0 flex items-center justify-center text-xs">🖼️</div>`}
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold truncate">${escapeHtml(r.title)}</p>
+                            <p class="text-[10px] theme-text-muted truncate">${escapeHtml(r.meta)}</p>
+                        </div>
+                    </button>
+                `).join('');
+                dropdown.classList.remove('hidden');
+            } finally {
+                // Спінер уже замінено результатами або повідомленням
+            }
         }
 
         function selectQuickSuggestion(item, colId) {
@@ -1345,42 +1486,57 @@
         }
 
         async function searchApiInModal() {
-            const title = document.getElementById('edit-item-title').value.trim();
+            const searchInput = document.getElementById('modal-search-query');
+            const titleFallback = document.getElementById('edit-item-title').value.trim();
+            const query = (searchInput.value.trim() || titleFallback);
             const resultsBox = document.getElementById('modal-api-results');
             const btn = document.getElementById('modal-api-search-btn');
-            if (!title) {
-                showToast('Введи назву для пошуку', '⚠️');
+
+            if (!query || query.length < 2) {
+                showToast('Введи хоча б 2 символи для пошуку', '⚠️');
                 return;
             }
 
-            const activeCat = getActiveCategory();
-            const apiType = (activeCat.apiType && activeCat.apiType !== 'none') ? activeCat.apiType : 'jikan';
+            if (!searchInput.value.trim()) {
+                searchInput.value = query;
+            }
 
+            const sourceType = document.getElementById('modal-api-source').value;
             btn.disabled = true;
-            btn.innerHTML = '<span>⏳ Пошук...</span>';
+            btn.innerHTML = '<span>⏳...</span>';
+            resultsBox.innerHTML = `<div class="p-3 text-xs theme-text-muted text-center">⏳ Пошук у базі...</div>`;
+            resultsBox.classList.remove('hidden');
 
             try {
-                const results = await fetchMediaSuggestions(title, apiType);
-                if (!results.length) {
-                    showToast('Нічого не знайдено (спробуй англійською)', 'ℹ️');
-                    resultsBox.classList.add('hidden');
+                const { items, translatedFrom, error } = await fetchMediaSuggestions(query, sourceType);
+
+                if (error) {
+                    resultsBox.innerHTML = `<div class="p-3 text-xs text-rose-400 text-center">⚠️ Помилка мережі при зверненні до бази</div>`;
                     return;
                 }
 
-                resultsBox.innerHTML = results.map(r => `
+                if (!items.length) {
+                    resultsBox.innerHTML = `<div class="p-3 text-xs theme-text-muted text-center">Нічого не знайдено${translatedFrom ? ` за запитом «${escapeHtml(translatedFrom)}»` : ''}. Спробуй перемкнути базу пошуку.</div>`;
+                    return;
+                }
+
+                const headerNote = translatedFrom
+                    ? `<div class="px-3 py-1 bg-dark-950/80 text-[10px] text-indigo-400">Автопереклад запиту: <b>${escapeHtml(translatedFrom)}</b></div>`
+                    : '';
+
+                resultsBox.innerHTML = headerNote + items.map(r => `
                     <button type="button" onclick='applyModalSuggestion(${JSON.stringify(r).replace(/'/g, "&#39;")})'
                         class="w-full p-2.5 flex items-center gap-2.5 hover:bg-dark-800 text-left transition">
-                        ${r.poster ? `<img src="${escapeHtml(r.poster)}" onerror="this.style.display='none'" class="w-10 h-11 object-cover rounded shrink-0 bg-dark-800">` : ''}
+                        ${r.poster ? `<img src="${escapeHtml(r.poster)}" onerror="this.style.display='none'" class="w-10 h-12 object-cover rounded shrink-0 bg-dark-800">` : `<div class="w-10 h-12 bg-dark-800 rounded shrink-0 flex items-center justify-center text-xs">🖼️</div>`}
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold truncate">${escapeHtml(r.title)}</p>
                             <p class="text-[11px] theme-text-muted truncate">${escapeHtml(r.meta)}</p>
                         </div>
                     </button>
                 `).join('');
-                resultsBox.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>🔍 Автопошук інфо</span>';
+                btn.innerHTML = '<span>Знайти</span>';
             }
         }
 
@@ -1572,8 +1728,10 @@
         }
 
         function openQuickAdd(colId) {
+            const activeCat = getActiveCategory();
             activeAddColumnId = colId;
             quickSelectedMeta = { poster: '', meta: '' };
+            quickSelectedSource = normalizeApiSource(activeCat);
             renderBoard();
         }
 
@@ -1623,6 +1781,8 @@
             document.getElementById('modal-category-badge').textContent = `${cat.icon} ${cat.name}`;
             document.getElementById('edit-poster-emoji').textContent = cat.icon;
             document.getElementById('edit-item-title').value = item.title;
+            document.getElementById('modal-search-query').value = item.title;
+            document.getElementById('modal-api-source').value = normalizeApiSource(cat);
             document.getElementById('edit-item-poster').value = item.poster || '';
             document.getElementById('edit-item-meta').value = item.meta || '';
             document.getElementById('edit-item-status').value = item.status || 'planned';
