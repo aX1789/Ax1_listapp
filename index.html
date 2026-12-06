@@ -9,6 +9,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Шрифт Inter -->
@@ -157,7 +159,6 @@
             transform: scale(0.98);
         }
 
-        /* Приховати стрілки у числових полях для охайного вигляду */
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -203,23 +204,23 @@
             <!-- Інструменти праворуч -->
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <!-- Пошук по списку -->
-                <div class="relative w-36 sm:w-48">
+                <div class="relative w-32 sm:w-44">
                     <i data-lucide="search" class="w-3.5 h-3.5 app-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Пошук у списку..." class="w-full app-input border rounded-xl pl-8 pr-2.5 py-1.5 text-xs outline-none transition">
+                    <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Пошук..." class="w-full app-input border rounded-xl pl-8 pr-2.5 py-1.5 text-xs outline-none transition">
                 </div>
 
                 <!-- Сортування -->
-                <select id="sort-select" onchange="handleSort(this.value)" title="Сортування" class="app-input border rounded-xl px-2.5 py-1.5 text-xs font-medium outline-none cursor-pointer">
+                <select id="sort-select" onchange="handleSort(this.value)" title="Сортування" class="app-input border rounded-xl px-2 py-1.5 text-xs font-medium outline-none cursor-pointer">
                     <option value="manual">За порядком</option>
                     <option value="rating-desc">Оцінка ↓</option>
                     <option value="rating-asc">Оцінка ↑</option>
-                    <option value="alpha">За назвою А-Я</option>
+                    <option value="alpha">А-Я</option>
                 </select>
 
                 <!-- Перемикач вигляду (Стовпчики / Список) -->
                 <button onclick="toggleViewMode()" id="view-toggle-btn" title="Змінити вигляд (Стовпчики / Список)" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border app-border app-card hover:border-indigo-500/50 flex items-center gap-1.5 text-xs font-medium transition">
                     <i data-lucide="columns" id="view-toggle-icon" class="w-4 h-4"></i>
-                    <span id="view-toggle-label" class="hidden md:inline">Стовпчики</span>
+                    <span id="view-toggle-label" class="hidden xl:inline">Стовпчики</span>
                 </button>
 
                 <!-- Генератор Топ-5 -->
@@ -229,9 +230,8 @@
                 </button>
 
                 <!-- Статистика -->
-                <button onclick="openStatsModal()" title="Статистика колекції" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border app-border app-card hover:border-indigo-500/50 flex items-center gap-1.5 text-xs font-medium transition">
+                <button onclick="openStatsModal()" title="Статистика колекції" class="p-1.5 rounded-xl border app-border app-card hover:border-indigo-500/50 flex items-center gap-1 text-xs font-medium transition">
                     <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
-                    <span class="hidden lg:inline">Статистика</span>
                 </button>
 
                 <!-- Перемикач теми -->
@@ -239,10 +239,10 @@
                     <i data-lucide="moon" id="theme-icon" class="w-4 h-4 text-indigo-400"></i>
                 </button>
 
-                <!-- Бекап та Синхронізація -->
-                <button onclick="openSyncModal()" title="Резервне копіювання та хмара" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border app-border app-card hover:border-indigo-500/50 flex items-center gap-1.5 text-xs font-medium transition">
-                    <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
-                    <span class="hidden lg:inline">Бекап</span>
+                <!-- КНОПКА ХМАРНОГО АКАУНТУ ТА СИНХРОНІЗАЦІЇ (SUPABASE) -->
+                <button onclick="openAccountModal()" id="account-header-btn" class="px-2.5 py-1.5 rounded-xl border app-border app-card hover:border-sky-500/60 flex items-center gap-1.5 text-xs font-bold transition">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                    <span id="account-btn-text" class="max-w-[130px] truncate">☁️ Увійти</span>
                 </button>
             </div>
         </div>
@@ -266,6 +266,95 @@
     <main id="main-content" class="flex-1 w-full">
         <!-- Стовпчики або список рендеряться тут -->
     </main>
+
+    <!-- МОДАЛКА АВТОРИЗАЦІЇ ТА ХМАРНОЇ СИНХРОНІЗАЦІЇ (SUPABASE) -->
+    <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="app-surface border app-border rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b app-border pb-3">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
+                    <span>Хмарний акаунт та синхронізація</span>
+                </h3>
+                <button onclick="closeModal('account-modal')" class="p-1 rounded-lg hover:bg-white/10 app-muted">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- БЛОК ДЛЯ НЕАВТОРИЗОВАНОГО КОРИСТУВАЧА -->
+            <div id="auth-logged-out-view" class="space-y-4">
+                <p class="text-xs app-muted leading-relaxed">
+                    Увійди або створи акаунт за 10 секунд, щоб твої списки автоматично зберігалися в хмарі та миттєво синхронізувалися між ПК і телефоном.
+                </p>
+
+                <!-- Вкладки Вхід / Реєстрація -->
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl app-input border app-border">
+                    <button type="button" id="tab-signin-btn" onclick="switchAuthTab('signin')" class="py-1.5 rounded-lg text-xs font-bold app-accent-bg transition">Вхід</button>
+                    <button type="button" id="tab-signup-btn" onclick="switchAuthTab('signup')" class="py-1.5 rounded-lg text-xs font-bold app-muted transition">Реєстрація</button>
+                </div>
+
+                <form id="supabase-auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold app-muted">Електронна пошта (Email)</label>
+                        <input type="email" id="auth-email" required placeholder="name@example.com" class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold app-muted">Пароль (мінімум 6 символів)</label>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
+                    </div>
+
+                    <div id="auth-feedback" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl app-accent-bg text-xs font-extrabold shadow-lg transition">
+                        Увійти в акаунт
+                    </button>
+                </form>
+            </div>
+
+            <!-- БЛОК ДЛЯ АВТОРИЗОВАНОГО КОРИСТУВАЧА -->
+            <div id="auth-logged-in-view" class="hidden space-y-4">
+                <div class="app-card border app-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 font-extrabold flex items-center justify-center text-sm shrink-0" id="user-avatar-letter">
+                            U
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate" id="user-email-display">user@example.com</div>
+                            <div class="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-0.5" id="cloud-status-detail">
+                                <span>☁️ Синхронізація активна</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="forceCloudSyncNow()" class="py-2.5 px-3 rounded-xl app-accent-bg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Синхронізувати</span>
+                    </button>
+                    <button type="button" onclick="handleSignOut()" class="py-2.5 px-3 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Вийти</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- РЕЗЕРВНІ КОПІЇ JSON (ЗАВЖДИ ДОСТУПНІ) -->
+            <div class="border-t app-border pt-3 space-y-2">
+                <div class="text-[11px] font-semibold app-muted uppercase tracking-wider">Локальний файл резервної копії</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="exportBackup()" class="py-2 px-3 rounded-xl border app-border app-card hover:border-indigo-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-400"></i>
+                        <span>Експорт .json</span>
+                    </button>
+                    <label class="py-2 px-3 rounded-xl border app-border app-card hover:border-emerald-500 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Імпорт .json</span>
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- МОДАЛКА РЕДАГУВАННЯ КАРТКИ ТА КОМЕНТАРІВ -->
     <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
@@ -495,51 +584,15 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА БЕКАПУ ТА ХМАРИ -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="app-surface border app-border rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between border-b app-border pb-3">
-                <h3 class="text-base font-extrabold flex items-center gap-2">
-                    <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
-                    <span>Резервна копія та синхронізація</span>
-                </h3>
-                <button onclick="closeModal('sync-modal')" class="p-1 rounded-lg hover:bg-white/10 app-muted">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3">
-                <p class="text-xs app-muted leading-relaxed">
-                    Усі твої списки надійно зберігаються в пам'яті пристрою. Завантаж файл резервної копії, щоб перенести дані між ПК і смартфоном.
-                </p>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="exportBackup()" class="py-2.5 px-3 rounded-xl app-accent-bg text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Експорт (.json)</span>
-                    </button>
-                    <label class="py-2.5 px-3 rounded-xl border app-border app-card hover:border-indigo-500 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
-                        <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Імпорт (.json)</span>
-                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
-                    </label>
-                </div>
-
-                <div class="border-t app-border pt-3 space-y-2">
-                    <label class="text-xs font-semibold app-muted block">Хмарна синхронізація (Firebase Realtime DB URL)</label>
-                    <div class="flex gap-2">
-                        <input type="url" id="firebase-url-input" placeholder="https://your-db.firebaseio.com" class="flex-1 app-input border rounded-xl px-3 py-2 text-xs outline-none">
-                        <button onclick="saveFirebaseUrl()" class="px-3 py-2 rounded-xl bg-sky-500/20 text-sky-400 hover:bg-sky-500/30 text-xs font-bold transition">Зберегти</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- TOAST ПОВІДОМЛЕННЯ -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
+        // КОНФІГУРАЦІЯ SUPABASE
+        const SUPABASE_URL = 'https://iapuxmmlcihsaqxausin.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_wnZ6oRmaH_MOp_E0afPjQA_OExx0LFE';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         const STORAGE_KEY = 'mediashelf_data_v3';
 
         const STATUS_MAP = {
@@ -554,7 +607,6 @@
         const DEFAULT_DATA = {
             theme: 'dark',
             activeCategoryId: 'cat-anime',
-            firebaseUrl: '',
             categories: [
                 {
                     id: 'cat-anime',
@@ -671,46 +723,51 @@
         };
 
         let appData = loadData();
+        let currentUser = null;
+        let authTabMode = 'signin';
+        let cloudSyncTimer = null;
+        let syncState = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+
         let searchQuery = '';
         let sortMode = 'manual';
         let statusFilter = 'all';
-        let viewMode = 'columns'; // 'columns' | 'list'
-        let autoSearchEnabled = true;
+        let viewMode = 'columns';
         let quickSearchTimers = {};
         let quickSelectedMeta = {};
         let quickApiOverride = {};
         let draggedCardInfo = null;
 
-        function loadData() {
-            try {
-                // Міграція зі старих ключів, якщо були
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mediashelf_data_v2') || localStorage.getItem('mediashelf_data_v1');
-                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-                const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
-                    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        function normalizeAppData(parsed) {
+            if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+            parsed.categories.forEach(cat => {
+                if (!cat.apiType) {
+                    if (cat.id === 'cat-movies') cat.apiType = 'movies';
+                    else if (cat.id === 'cat-games') cat.apiType = 'games';
+                    else cat.apiType = 'anime';
                 }
-                // Нормалізація старих карток для зворотної сумісності
-                parsed.categories.forEach(cat => {
-                    if (!cat.apiType) {
-                        if (cat.id === 'cat-movies') cat.apiType = 'movies';
-                        else if (cat.id === 'cat-games') cat.apiType = 'games';
-                        else cat.apiType = 'anime';
-                    }
-                    cat.columns.forEach(col => {
-                        col.items.forEach(item => {
-                            if (item.rating === 0 || item.rating === '' || item.rating === undefined) {
-                                item.rating = null;
-                            }
-                            if (!item.maxRating || Number(item.maxRating) <= 0) {
-                                item.maxRating = 10;
-                            }
-                            if (!item.status) item.status = 'completed';
-                        });
+                cat.columns.forEach(col => {
+                    col.items.forEach(item => {
+                        if (item.rating === 0 || item.rating === '' || item.rating === undefined) {
+                            item.rating = null;
+                        }
+                        if (!item.maxRating || Number(item.maxRating) <= 0) {
+                            item.maxRating = 10;
+                        }
+                        if (!item.status) item.status = 'completed';
                     });
                 });
-                if (!parsed.theme) parsed.theme = 'dark';
-                return parsed;
+            });
+            if (!parsed.theme) parsed.theme = 'dark';
+            return parsed;
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mediashelf_data_v2') || localStorage.getItem('mediashelf_data_v1');
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                return normalizeAppData(JSON.parse(raw));
             } catch (e) {
                 console.error('Помилка читання localStorage:', e);
                 return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -720,12 +777,250 @@
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-                if (appData.firebaseUrl) {
-                    syncToFirebase();
-                }
             } catch (e) {
-                console.error('Помилка збереження:', e);
+                console.error('Помилка збереження localStorage:', e);
             }
+            if (currentUser) {
+                scheduleCloudSave();
+            }
+        }
+
+        // ЛОГІКА ХМАРНОЇ СИНХРОНІЗАЦІЇ SUPABASE
+        function updateSyncUI(state, customMsg) {
+            syncState = state;
+            const dot = document.getElementById('sync-dot');
+            const btnText = document.getElementById('account-btn-text');
+            const detail = document.getElementById('cloud-status-detail');
+
+            if (!currentUser) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+                if (btnText) btnText.textContent = '☁️ Увійти';
+                return;
+            }
+
+            const shortName = currentUser.email ? currentUser.email.split('@')[0] : 'Акаунт';
+            if (state === 'syncing') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0';
+                if (btnText) btnText.textContent = `🔄 ${shortName}`;
+                if (detail) {
+                    detail.className = 'text-[11px] text-amber-400 font-medium mt-0.5';
+                    detail.textContent = customMsg || '🔄 Збереження у хмару...';
+                }
+            } else if (state === 'synced') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                if (btnText) btnText.textContent = `☁️ ${shortName}`;
+                if (detail) {
+                    detail.className = 'text-[11px] text-emerald-400 font-medium mt-0.5';
+                    detail.textContent = customMsg || '☁️ Усі дані збережено в хмарі';
+                }
+            } else if (state === 'error') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                if (btnText) btnText.textContent = `⚠️ ${shortName}`;
+                if (detail) {
+                    detail.className = 'text-[11px] text-rose-400 font-medium mt-0.5';
+                    detail.textContent = customMsg || '⚠️ Офлайн (збережено локально)';
+                }
+            }
+        }
+
+        function scheduleCloudSave() {
+            if (!currentUser) return;
+            updateSyncUI('syncing');
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                pushDataToCloud();
+            }, 800);
+        }
+
+        async function pushDataToCloud() {
+            if (!currentUser) return false;
+            updateSyncUI('syncing');
+            try {
+                const { error } = await supabaseClient
+                    .from('user_lists')
+                    .upsert({
+                        user_id: currentUser.id,
+                        data: appData,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'user_id' });
+
+                if (error) throw error;
+                updateSyncUI('synced');
+                return true;
+            } catch (err) {
+                console.error('Помилка запису в Supabase:', err);
+                updateSyncUI('error', '⚠️ Помилка мережі (дані збережено локально)');
+                return false;
+            }
+        }
+
+        async function pullDataFromCloud() {
+            if (!currentUser) return;
+            updateSyncUI('syncing', '🔄 Завантаження з хмари...');
+            try {
+                const { data: row, error } = await supabaseClient
+                    .from('user_lists')
+                    .select('data, updated_at')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (row && row.data && Array.isArray(row.data.categories)) {
+                    // У хмарі вже є збережені списки користувача — завантажуємо їх
+                    appData = normalizeAppData(row.data);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    renderApp();
+                    updateSyncUI('synced');
+                    showToast('Списки завантажено з хмари!');
+                } else {
+                    // Новий акаунт у хмарі ще порожній — автоматично завантажуємо туди поточні локальні списки
+                    const ok = await pushDataToCloud();
+                    if (ok) {
+                        showToast('Твої поточні списки збережено в хмару!');
+                    }
+                }
+            } catch (err) {
+                console.error('Помилка читання з Supabase:', err);
+                updateSyncUI('error');
+            }
+        }
+
+        async function initSupabaseSession() {
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.user) {
+                    currentUser = session.user;
+                    updateAccountModalView();
+                    await pullDataFromCloud();
+                } else {
+                    updateSyncUI('local');
+                }
+
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    const prevUserId = currentUser?.id;
+                    currentUser = session?.user || null;
+                    updateAccountModalView();
+
+                    if (event === 'SIGNED_IN' && currentUser && currentUser.id !== prevUserId) {
+                        await pullDataFromCloud();
+                    } else if (event === 'SIGNED_OUT') {
+                        updateSyncUI('local');
+                    }
+                });
+            } catch (e) {
+                console.error('Supabase init error:', e);
+            }
+        }
+
+        function openAccountModal() {
+            updateAccountModalView();
+            const fb = document.getElementById('auth-feedback');
+            if (fb) fb.classList.add('hidden');
+            openModal('account-modal');
+        }
+
+        function updateAccountModalView() {
+            const loggedOutView = document.getElementById('auth-logged-out-view');
+            const loggedInView = document.getElementById('auth-logged-in-view');
+
+            if (currentUser) {
+                loggedOutView.classList.add('hidden');
+                loggedInView.classList.remove('hidden');
+                const email = currentUser.email || 'Користувач';
+                document.getElementById('user-email-display').textContent = email;
+                document.getElementById('user-avatar-letter').textContent = email[0].toUpperCase();
+                updateSyncUI(syncState === 'local' ? 'synced' : syncState);
+            } else {
+                loggedInView.classList.add('hidden');
+                loggedOutView.classList.remove('hidden');
+                updateSyncUI('local');
+            }
+        }
+
+        function switchAuthTab(mode) {
+            authTabMode = mode;
+            const signInBtn = document.getElementById('tab-signin-btn');
+            const signUpBtn = document.getElementById('tab-signup-btn');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const fb = document.getElementById('auth-feedback');
+            fb.classList.add('hidden');
+
+            if (mode === 'signin') {
+                signInBtn.className = 'py-1.5 rounded-lg text-xs font-bold app-accent-bg transition';
+                signUpBtn.className = 'py-1.5 rounded-lg text-xs font-bold app-muted transition';
+                submitBtn.textContent = 'Увійти в акаунт';
+            } else {
+                signUpBtn.className = 'py-1.5 rounded-lg text-xs font-bold app-accent-bg transition';
+                signInBtn.className = 'py-1.5 rounded-lg text-xs font-bold app-muted transition';
+                submitBtn.textContent = 'Створити акаунт';
+            }
+        }
+
+        function showAuthFeedback(msg, isError = true) {
+            const fb = document.getElementById('auth-feedback');
+            fb.textContent = msg;
+            fb.className = isError
+                ? 'text-xs p-2.5 rounded-xl font-medium bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                : 'text-xs p-2.5 rounded-xl font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            fb.classList.remove('hidden');
+        }
+
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-60');
+
+            try {
+                if (authTabMode === 'signin') {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    currentUser = data.user;
+                    updateAccountModalView();
+                    await pullDataFromCloud();
+                    closeModal('account-modal');
+                    showToast('Успішний вхід!');
+                } else {
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    if (data.session) {
+                        currentUser = data.user;
+                        updateAccountModalView();
+                        await pushDataToCloud();
+                        closeModal('account-modal');
+                        showToast('Акаунт створено, списки в хмарі!');
+                    } else {
+                        showAuthFeedback('Акаунт створено! Перевір пошту для підтвердження або увійди.', false);
+                    }
+                }
+            } catch (err) {
+                let msg = err.message || 'Помилка авторизації';
+                if (msg.includes('Invalid login credentials')) msg = 'Невірний email або пароль';
+                if (msg.includes('User already registered')) msg = 'Цей email вже зареєстровано. Перейди у вкладку «Вхід»';
+                if (msg.includes('Email not confirmed')) msg = 'Підтверди email за посиланням у листі';
+                showAuthFeedback(msg, true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-60');
+            }
+        }
+
+        async function forceCloudSyncNow() {
+            if (!currentUser) return;
+            const ok = await pushDataToCloud();
+            if (ok) showToast('Усі списки синхронізовано з хмарою!');
+        }
+
+        async function handleSignOut() {
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+            updateAccountModalView();
+            closeModal('account-modal');
+            showToast('Ви вийшли з хмарного акаунту');
         }
 
         function generateId(prefix) {
@@ -915,7 +1210,6 @@
                 return;
             }
 
-            // РЕЖИМ СТОВПЧИКІВ З РОЗУМНИМ ЦЕНТРУВАННЯМ
             main.innerHTML = `
                 <div class="board-wrapper">
                     ${activeCat.columns.map(col => renderColumnHtml(activeCat, col)).join('')}
@@ -1230,7 +1524,7 @@
                         return;
                     }
 
-                    resultsBox.innerHTML = items.map((it, idx) => `
+                    resultsBox.innerHTML = items.map(it => `
                         <button
                             type="button"
                             onclick='selectQuickSuggestion("${colId}", ${JSON.stringify(it).replace(/'/g, "&#39;")})'
@@ -1655,7 +1949,6 @@
             let totalAll = 0;
             let ratioSum = 0;
             let ratedCount = 0;
-            const stCounts = { watching: 0, planned: 0, completed: 0, favorite: 0, dropped: 0 };
             const genres = [];
 
             appData.categories.forEach(cat => {
@@ -1663,8 +1956,6 @@
                     genres.push({ title: col.title, icon: cat.icon, count: col.items.length });
                     col.items.forEach(it => {
                         totalAll++;
-                        const st = it.status || 'completed';
-                        if (stCounts[st] !== undefined) stCounts[st]++;
                         if (hasValidRating(it)) {
                             ratioSum += getRatingRatio(it);
                             ratedCount++;
@@ -1759,21 +2050,18 @@
             };
             const pal = palettes[style] || palettes.indigo;
 
-            // Фон з градієнтом
             const grad = ctx.createLinearGradient(0, 0, W, H);
             grad.addColorStop(0, pal.bg1);
             grad.addColorStop(1, pal.bg2);
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
 
-            // Декоративне світіння
             const rad = ctx.createRadialGradient(W * 0.8, H * 0.15, 20, W * 0.8, H * 0.15, 550);
             rad.addColorStop(0, pal.border);
             rad.addColorStop(1, 'transparent');
             ctx.fillStyle = rad;
             ctx.fillRect(0, 0, W, H);
 
-            // Збір топ-5 тайтлів категорії
             const cat = appData.categories.find(c => c.id === catId) || getActiveCategory();
             let allItems = [];
             if (cat) {
@@ -1794,12 +2082,10 @@
             const padX = 72;
             const headerY = isStories ? 120 : 68;
 
-            // Бейдж бренду
             ctx.fillStyle = pal.accent;
             ctx.font = '800 24px Inter, sans-serif';
             ctx.fillText('MEDIASHELF • PERSONAL RANKING', padX, headerY);
 
-            // Головний заголовок
             ctx.fillStyle = '#ffffff';
             ctx.font = `900 ${isStories ? 64 : 48}px Inter, sans-serif`;
             ctx.fillText(customTitle.slice(0, 26), padX, headerY + (isStories ? 76 : 58));
@@ -1814,7 +2100,6 @@
                 const y = startY + i * (rowH + gap);
                 const cardW = W - padX * 2;
 
-                // Підкладка картки
                 ctx.fillStyle = pal.card;
                 ctx.beginPath();
                 ctx.roundRect(padX, y, cardW, rowH, 24);
@@ -1823,12 +2108,10 @@
                 ctx.lineWidth = i === 0 ? 3 : 1.5;
                 ctx.stroke();
 
-                // Номер місця #1..#5
                 ctx.fillStyle = i === 0 ? pal.accent : '#94a3b8';
                 ctx.font = `900 ${isStories ? 44 : 34}px Inter, sans-serif`;
                 ctx.fillText(`#${i + 1}`, padX + 26, y + rowH / 2 + 14);
 
-                // Постер або стильна заглушка з першою літерою
                 const imgX = padX + 105;
                 const imgPad = 14;
                 const imgH = rowH - imgPad * 2;
@@ -1853,7 +2136,6 @@
                 }
                 ctx.restore();
 
-                // Назва тайтлу та жанр
                 const textX = imgX + imgW + 24;
                 const maxTextW = cardW - (textX - padX) - 210;
                 ctx.fillStyle = '#ffffff';
@@ -1869,7 +2151,6 @@
                 ctx.font = `600 ${isStories ? 22 : 18}px Inter, sans-serif`;
                 ctx.fillText(`${item.genre}${item.meta ? ' • ' + item.meta : ''}`, textX, y + rowH / 2 + 32);
 
-                // Бейдж оцінки праворуч
                 const scoreText = hasValidRating(item) ? `★ ${formatRatingText(item)}` : '★ ТОП';
                 ctx.font = `800 ${isStories ? 28 : 22}px Inter, sans-serif`;
                 const badgeW = Math.max(145, ctx.measureText(scoreText).width + 36);
@@ -1888,7 +2169,6 @@
                 ctx.textAlign = 'left';
             });
 
-            // Нижня статистика
             const footY = H - (isStories ? 80 : 45);
             ctx.fillStyle = '#94a3b8';
             ctx.font = `600 ${isStories ? 24 : 19}px Inter, sans-serif`;
@@ -1908,12 +2188,7 @@
             }
         }
 
-        // БЕКАП ТА ХМАРНА СИНХРОНІЗАЦІЯ
-        function openSyncModal() {
-            document.getElementById('firebase-url-input').value = appData.firebaseUrl || '';
-            openModal('sync-modal');
-        }
-
+        // РЕЗЕРВНІ КОПІЇ JSON
         function exportBackup() {
             const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1933,9 +2208,9 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed && Array.isArray(parsed.categories)) {
-                        appData = parsed;
+                        appData = normalizeAppData(parsed);
                         saveData();
-                        closeModal('sync-modal');
+                        closeModal('account-modal');
                         renderApp();
                         showToast('Дані успішно відновлено!');
                     } else {
@@ -1946,26 +2221,6 @@
                 }
             };
             reader.readAsText(file);
-        }
-
-        function saveFirebaseUrl() {
-            const url = document.getElementById('firebase-url-input').value.trim().replace(/\/$/, '');
-            appData.firebaseUrl = url;
-            saveData();
-            showToast(url ? 'Хмарну базу підключено!' : 'Хмарну базу відключено');
-        }
-
-        async function syncToFirebase() {
-            if (!appData.firebaseUrl) return;
-            try {
-                await fetch(`${appData.firebaseUrl}/mediashelf.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(appData)
-                });
-            } catch (e) {
-                console.error('Firebase sync error:', e);
-            }
         }
 
         // ДОПОМІЖНІ ФУНКЦІЇ МОДАЛОК ТА СПОВІЩЕНЬ
@@ -2000,7 +2255,6 @@
             }, 2200);
         }
 
-        // Закриття випадаючих підказок пошуку при кліку поза ними
         document.addEventListener('click', (e) => {
             if (!e.target.closest('form')) {
                 document.querySelectorAll('[id^="quick-results-"]').forEach(el => el.classList.add('hidden'));
@@ -2009,6 +2263,7 @@
 
         window.onload = function () {
             renderApp();
+            initSupabaseSession();
         };
     </script>
 </body>
