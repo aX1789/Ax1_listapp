@@ -119,7 +119,7 @@
             color: var(--accent);
         }
 
-        /* Розумне центрування стовпчиків: по центру коли їх 1-3, і безпечний скрол коли більше */
+        /* Розумне центрування стовпчиків: 1-3 по центру екрана, більше — безпечний скрол */
         .board-wrapper {
             display: flex;
             flex-direction: row;
@@ -132,7 +132,6 @@
             min-height: calc(100vh - 135px);
         }
 
-        /* Кастомні скролбари */
         ::-webkit-scrollbar {
             width: 6px;
             height: 7px;
@@ -148,7 +147,6 @@
             background: rgba(148, 148, 168, 0.45);
         }
 
-        /* Drag & Drop підсвітка */
         .column-drag-over {
             border-color: var(--accent) !important;
             box-shadow: 0 0 0 2px var(--accent-soft), 0 10px 25px -5px var(--glow);
@@ -191,9 +189,7 @@
                     <span class="font-extrabold text-base sm:text-lg tracking-tight">MediaShelf</span>
                 </div>
 
-                <nav id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                    <!-- Вкладки категорій рендеряться через JS -->
-                </nav>
+                <nav id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></nav>
 
                 <button onclick="openCategoryModal()" title="Додати нову тематику" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl border app-border hover:border-indigo-500/60 text-xs font-semibold app-muted hover:text-indigo-400 transition">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -203,21 +199,24 @@
 
             <!-- Інструменти праворуч -->
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <!-- Пошук по списку -->
-                <div class="relative w-32 sm:w-44">
+                <!-- Глобальний пошук (по назві, акторах, режисерах, студіях) -->
+                <div class="relative w-36 sm:w-52">
                     <i data-lucide="search" class="w-3.5 h-3.5 app-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Пошук..." class="w-full app-input border rounded-xl pl-8 pr-2.5 py-1.5 text-xs outline-none transition">
+                    <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Назва, актор, студія..." class="w-full app-input border rounded-xl pl-8 pr-7 py-1.5 text-xs outline-none transition">
+                    <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" title="Очистити пошук" class="hidden absolute right-2 top-1/2 -translate-y-1/2 app-muted hover:text-rose-400">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
 
-                <!-- Сортування -->
-                <select id="sort-select" onchange="handleSort(this.value)" title="Сортування" class="app-input border rounded-xl px-2 py-1.5 text-xs font-medium outline-none cursor-pointer">
+                <!-- Глобальне сортування -->
+                <select id="sort-select" onchange="handleSort(this.value)" title="Глобальне сортування" class="app-input border rounded-xl px-2 py-1.5 text-xs font-medium outline-none cursor-pointer">
                     <option value="manual">За порядком</option>
                     <option value="rating-desc">Оцінка ↓</option>
                     <option value="rating-asc">Оцінка ↑</option>
                     <option value="alpha">А-Я</option>
                 </select>
 
-                <!-- Перемикач вигляду (Стовпчики / Список) -->
+                <!-- Перемикач вигляду -->
                 <button onclick="toggleViewMode()" id="view-toggle-btn" title="Змінити вигляд (Стовпчики / Список)" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border app-border app-card hover:border-indigo-500/50 flex items-center gap-1.5 text-xs font-medium transition">
                     <i data-lucide="columns" id="view-toggle-icon" class="w-4 h-4"></i>
                     <span id="view-toggle-label" class="hidden xl:inline">Стовпчики</span>
@@ -239,7 +238,7 @@
                     <i data-lucide="moon" id="theme-icon" class="w-4 h-4 text-indigo-400"></i>
                 </button>
 
-                <!-- КНОПКА ХМАРНОГО АКАУНТУ ТА СИНХРОНІЗАЦІЇ (SUPABASE) -->
+                <!-- Хмарний акаунт -->
                 <button onclick="openAccountModal()" id="account-header-btn" class="px-2.5 py-1.5 rounded-xl border app-border app-card hover:border-sky-500/60 flex items-center gap-1.5 text-xs font-bold transition">
                     <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
                     <span id="account-btn-text" class="max-w-[130px] truncate">☁️ Увійти</span>
@@ -250,9 +249,7 @@
         <!-- ПАНЕЛЬ ФІЛЬТРІВ ЗА СТАТУСАМИ -->
         <div class="border-t app-border bg-black/10">
             <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
-                <div id="status-filters" class="flex items-center gap-1.5 shrink-0">
-                    <!-- Пігулки статусів рендеряться через JS -->
-                </div>
+                <div id="status-filters" class="flex items-center gap-1.5 shrink-0"></div>
 
                 <button onclick="openColumnModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-xl app-accent-bg text-xs font-semibold shadow-sm transition">
                     <i data-lucide="plus-square" class="w-3.5 h-3.5"></i>
@@ -262,10 +259,64 @@
         </div>
     </header>
 
+    <!-- БАНЕР АКТИВНОГО ПОШУКУ ПО АКТОРУ / РЕЖИСЕРУ / СТУДІЇ -->
+    <div id="active-filter-banner" class="hidden border-b app-border bg-indigo-500/10 px-4 py-2">
+        <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Фільтр за запитом: <strong id="active-filter-text" class="text-indigo-400"></strong></span>
+            </div>
+            <button onclick="clearGlobalSearch()" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 font-semibold transition">
+                Скинути фільтр ✕
+            </button>
+        </div>
+    </div>
+
     <!-- ОСНОВНА РОБОЧА ОБЛАСТЬ -->
-    <main id="main-content" class="flex-1 w-full">
-        <!-- Стовпчики або список рендеряться тут -->
-    </main>
+    <main id="main-content" class="flex-1 w-full"></main>
+
+    <!-- ШВИДКЕ МОБІЛЬНЕ ПЕРЕМІЩЕННЯ МІЖ СТОВПЧИКАМИ -->
+    <div id="move-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="app-surface border app-border rounded-2xl w-full max-w-xs shadow-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b app-border pb-2.5">
+                <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Перемістити у стовпчик</span>
+                </h3>
+                <button onclick="closeModal('move-modal')" class="p-1 rounded-lg hover:bg-white/10 app-muted">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="move-item-name" class="text-xs app-muted truncate"></p>
+            <div id="move-columns-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ШВИДКЕ РЕДАГУВАННЯ ОЦІНКИ НА КАРТЦІ -->
+    <div id="quick-rate-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="app-surface border app-border rounded-2xl w-full max-w-xs shadow-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b app-border pb-2">
+                <h3 class="text-sm font-extrabold">Швидка оцінка</h3>
+                <button onclick="closeModal('quick-rate-modal')" class="p-1 rounded-lg hover:bg-white/10 app-muted">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="quick-rate-title" class="text-xs font-semibold truncate app-muted"></p>
+            <form onsubmit="saveQuickRate(event)" class="space-y-3">
+                <input type="hidden" id="qr-col-id">
+                <input type="hidden" id="qr-item-id">
+                <div class="flex items-center gap-2">
+                    <input type="number" step="any" min="0" id="qr-val" placeholder="9.9" class="w-full app-input border rounded-xl px-3 py-2 text-sm font-bold text-indigo-400 outline-none text-center">
+                    <span class="text-base font-extrabold app-muted">/</span>
+                    <input type="number" step="any" min="0.1" id="qr-max" value="10" class="w-24 app-input border rounded-xl px-3 py-2 text-sm font-bold outline-none text-center">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="clearQuickRate()" class="px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 text-xs font-semibold">Прибрати</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl app-accent-bg text-xs font-bold shadow">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- МОДАЛКА АВТОРИЗАЦІЇ ТА ХМАРНОЇ СИНХРОНІЗАЦІЇ (SUPABASE) -->
     <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -280,13 +331,11 @@
                 </button>
             </div>
 
-            <!-- БЛОК ДЛЯ НЕАВТОРИЗОВАНОГО КОРИСТУВАЧА -->
             <div id="auth-logged-out-view" class="space-y-4">
                 <p class="text-xs app-muted leading-relaxed">
                     Увійди або створи акаунт за 10 секунд, щоб твої списки автоматично зберігалися в хмарі та миттєво синхронізувалися між ПК і телефоном.
                 </p>
 
-                <!-- Вкладки Вхід / Реєстрація -->
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-xl app-input border app-border">
                     <button type="button" id="tab-signin-btn" onclick="switchAuthTab('signin')" class="py-1.5 rounded-lg text-xs font-bold app-accent-bg transition">Вхід</button>
                     <button type="button" id="tab-signup-btn" onclick="switchAuthTab('signup')" class="py-1.5 rounded-lg text-xs font-bold app-muted transition">Реєстрація</button>
@@ -310,7 +359,6 @@
                 </form>
             </div>
 
-            <!-- БЛОК ДЛЯ АВТОРИЗОВАНОГО КОРИСТУВАЧА -->
             <div id="auth-logged-in-view" class="hidden space-y-4">
                 <div class="app-card border app-border rounded-xl p-3.5 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
@@ -338,7 +386,6 @@
                 </div>
             </div>
 
-            <!-- РЕЗЕРВНІ КОПІЇ JSON (ЗАВЖДИ ДОСТУПНІ) -->
             <div class="border-t app-border pt-3 space-y-2">
                 <div class="text-[11px] font-semibold app-muted uppercase tracking-wider">Локальний файл резервної копії</div>
                 <div class="grid grid-cols-2 gap-2">
@@ -356,13 +403,13 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА РЕДАГУВАННЯ КАРТКИ ТА КОМЕНТАРІВ -->
+    <!-- МОДАЛКА РЕДАГУВАННЯ КАРТКИ, ОБКЛАДИНКИ, КАСТУ/РЕЖИСЕРІВ/СТУДІЙ -->
     <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
-        <div class="app-surface border app-border rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl p-5 space-y-4">
+        <div class="app-surface border app-border rounded-2xl w-full max-w-xl max-h-[93vh] overflow-y-auto shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b app-border pb-3">
                 <h3 class="text-base font-extrabold flex items-center gap-2">
                     <i data-lucide="edit-3" class="w-4 h-4 text-indigo-400"></i>
-                    <span>Деталі та оцінка</span>
+                    <span>Деталі, обкладинка та команда</span>
                 </h3>
                 <button onclick="closeModal('item-modal')" class="p-1 rounded-lg hover:bg-white/10 app-muted">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -373,23 +420,43 @@
                 <input type="hidden" id="edit-col-id">
                 <input type="hidden" id="edit-item-id">
 
-                <!-- Назва + Пошук постера в базах -->
+                <!-- Назва + Пошук варіантів обкладинки та метаданих -->
                 <div class="space-y-1.5">
                     <label class="text-xs font-semibold app-muted">Назва тайтлу</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="edit-item-title" required class="flex-1 app-input border rounded-xl px-3 py-2 text-sm font-semibold outline-none">
-                        <select id="edit-api-source" class="app-input border rounded-xl px-2 py-2 text-xs font-medium outline-none">
+                        <select id="edit-api-source" onchange="searchPosterInModal()" class="app-input border rounded-xl px-2 py-2 text-xs font-medium outline-none">
                             <option value="anime">Аніме</option>
                             <option value="movies">Фільми</option>
                             <option value="games">Ігри</option>
                         </select>
                         <button type="button" onclick="searchPosterInModal()" id="modal-search-btn" class="px-3 py-2 rounded-xl app-accent-soft hover:opacity-90 text-xs font-bold flex items-center gap-1 shrink-0 transition">
                             <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                            <span>Постер</span>
+                            <span>Варіанти</span>
                         </button>
                     </div>
-                    <!-- Результати пошуку в модалці -->
-                    <div id="modal-search-results" class="hidden max-h-44 overflow-y-auto rounded-xl border app-border app-card divide-y divide-white/5 mt-1"></div>
+                </div>
+
+                <!-- БЛОК ОБКЛАДИНКИ: ПОТОЧНЕ ПРЕВ'Ю + ВИДАЛЕННЯ + ВИБІР СЕРЕД ВАРІАНТІВ -->
+                <div class="app-card p-3 rounded-xl border app-border space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="edit-poster-preview" src="" alt="" class="hidden w-12 h-16 rounded-lg object-cover border app-border shrink-0 bg-black/30">
+                            <div id="edit-poster-placeholder" class="w-12 h-16 rounded-lg border border-dashed app-border flex items-center justify-center text-xs app-muted shrink-0">
+                                Немає
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="text-xs font-bold">Обкладинка картки</div>
+                                <input type="url" id="edit-item-poster" oninput="syncModalPosterPreview()" placeholder="Автоматично або встав URL..." class="w-full app-input border rounded-lg px-2.5 py-1 text-[11px] outline-none">
+                            </div>
+                        </div>
+                        <button type="button" id="remove-poster-btn" onclick="removeModalPoster()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-[11px] font-bold shrink-0 transition">
+                            🗑️ Прибрати
+                        </button>
+                    </div>
+
+                    <!-- Список знайдених варіантів для швидкої заміни -->
+                    <div id="modal-search-results" class="hidden max-h-48 overflow-y-auto rounded-xl border app-border app-surface divide-y divide-white/5"></div>
                 </div>
 
                 <!-- ГНУЧКА ОЦІНКА: [ Оцінка ] / [ Макс ] -->
@@ -399,7 +466,7 @@
                         <span id="rating-preview-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400">9.9 / 10</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input type="number" step="any" min="0" id="edit-item-rating" oninput="updateModalRatingPreview()" placeholder="Твій бал (напр. 9.9)" class="w-full app-input border rounded-xl px-3 py-2 text-sm font-bold text-indigo-400 outline-none text-center">
+                        <input type="number" step="any" min="0" id="edit-item-rating" oninput="updateModalRatingPreview()" placeholder="Твій бал" class="w-full app-input border rounded-xl px-3 py-2 text-sm font-bold text-indigo-400 outline-none text-center">
                         <span class="text-lg font-extrabold app-muted select-none">/</span>
                         <input type="number" step="any" min="0.1" id="edit-item-max-rating" oninput="updateModalRatingPreview()" placeholder="10" value="10" class="w-28 app-input border rounded-xl px-3 py-2 text-sm font-bold outline-none text-center">
                     </div>
@@ -430,22 +497,40 @@
                     </div>
                 </div>
 
-                <!-- Посилання на обкладинку та Додаткова інфа -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="space-y-1">
-                        <label class="text-xs font-semibold app-muted">URL обкладинки (постера)</label>
-                        <input type="url" id="edit-item-poster" placeholder="https://..." class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
+                <!-- БЛОК ПЕРСОНАЛІЙ ТА СТУДІЙ (РЕЖИСЕРИ / СТУДІЇ + АКТОРИ) -->
+                <div class="app-card p-3 rounded-xl border app-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-400"></i>
+                            <span>Режисери / Студія та Актори (шукаються через пошук)</span>
+                        </span>
                     </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-semibold app-muted">Інфо (рік, серії, платформа)</label>
-                        <input type="text" id="edit-item-meta" placeholder="2024 • 12 сер." class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
+
+                    <!-- Інтерактивні клікабельні теги -->
+                    <div id="edit-credits-tags" class="flex flex-wrap gap-1.5"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="space-y-1">
+                            <label id="label-edit-creators" class="text-[11px] font-semibold app-muted">🎬 Режисер / Студія-розробник</label>
+                            <input type="text" id="edit-item-creators" oninput="renderModalCreditTags()" placeholder="Через кому (напр. Крістофер Нолан)" class="w-full app-input border rounded-xl px-2.5 py-1.5 text-xs outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label id="label-edit-actors" class="text-[11px] font-semibold app-muted">🎭 Основні актори / Видавець</label>
+                            <input type="text" id="edit-item-actors" oninput="renderModalCreditTags()" placeholder="Через кому (напр. Кілліан Мерфі)" class="w-full app-input border rounded-xl px-2.5 py-1.5 text-xs outline-none">
+                        </div>
                     </div>
+                </div>
+
+                <!-- Додаткова інфа -->
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold app-muted">Інфо (рік, серії, платформа)</label>
+                    <input type="text" id="edit-item-meta" placeholder="2024 • 12 сер." class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
                 </div>
 
                 <!-- Коментар / Відгук -->
                 <div class="space-y-1">
                     <label class="text-xs font-semibold app-muted">Твій коментар / враження</label>
-                    <textarea id="edit-item-comment" rows="3" placeholder="Напиши думки про сюжет, улюблених персонажів або на якій серії зупинився..." class="w-full app-input border rounded-xl px-3 py-2 text-xs leading-relaxed outline-none resize-none"></textarea>
+                    <textarea id="edit-item-comment" rows="2" placeholder="Напиши думки про сюжет або улюблених персонажів..." class="w-full app-input border rounded-xl px-3 py-2 text-xs leading-relaxed outline-none resize-none"></textarea>
                 </div>
 
                 <!-- Кнопки дій -->
@@ -497,7 +582,7 @@
                     <input type="text" id="new-cat-name" required placeholder="Наприклад: Книги, Манґа, Дорами..." class="flex-1 app-input border rounded-xl px-3 py-2 text-sm outline-none">
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs app-muted font-medium">База для автопошуку постерів:</label>
+                    <label class="text-xs app-muted font-medium">База для автопошуку постерів і авторів:</label>
                     <select id="new-cat-api" class="w-full app-input border rounded-xl px-3 py-2 text-xs outline-none">
                         <option value="anime">Аніме (AniList)</option>
                         <option value="movies">Фільми та Серіали (TVMaze)</option>
@@ -542,7 +627,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- Налаштування зліва -->
                 <div class="md:col-span-5 space-y-3">
                     <div class="space-y-1">
                         <label class="text-xs font-semibold app-muted">Категорія</label>
@@ -576,7 +660,6 @@
                     </button>
                 </div>
 
-                <!-- Прев'ю Canvas праворуч -->
                 <div class="md:col-span-7 flex flex-col items-center justify-center bg-black/30 rounded-2xl p-3 border app-border">
                     <canvas id="top5-canvas" class="max-h-[58vh] w-auto rounded-xl shadow-2xl border border-white/10"></canvas>
                 </div>
@@ -604,6 +687,8 @@
             dropped: { label: 'Закинув', icon: '⏸️' }
         };
 
+        const STATUS_CYCLE_ORDER = ['planned', 'watching', 'completed', 'favorite', 'dropped'];
+
         const DEFAULT_DATA = {
             theme: 'dark',
             activeCategoryId: 'cat-anime',
@@ -618,6 +703,7 @@
                         {
                             id: 'col-anime-1',
                             title: 'Сьонен',
+                            sortBy: 'manual',
                             items: [
                                 {
                                     id: 'item-1',
@@ -627,6 +713,8 @@
                                     status: 'watching',
                                     poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-YCDoj1EkAxFn.jpg',
                                     meta: '1999 • Епічний сьонен',
+                                    creators: ['Eiichiro Oda', 'Toei Animation'],
+                                    actors: [],
                                     comment: 'Неймовірний світ, масштабні арки та команда Солом’яного Капелюха.'
                                 },
                                 {
@@ -637,6 +725,8 @@
                                     status: 'favorite',
                                     poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-73IhOXpJZiMF.jpg',
                                     meta: '2013 • 25 сер.',
+                                    creators: ['Tetsuro Araki', 'Wit Studio'],
+                                    actors: [],
                                     comment: 'Максимальна напруга з першої до останньої серії.'
                                 }
                             ]
@@ -644,6 +734,7 @@
                         {
                             id: 'col-anime-2',
                             title: 'Фентезі / Сейнен',
+                            sortBy: 'manual',
                             items: [
                                 {
                                     id: 'item-3',
@@ -653,6 +744,8 @@
                                     status: 'completed',
                                     poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-n1fmjQv4J6r5.jpg',
                                     meta: '2023 • 28 сер.',
+                                    creators: ['Keiichiro Saito', 'Madhouse'],
+                                    actors: [],
                                     comment: 'Приклад оцінки за власною шкалою 74/76. Дуже душевна історія.'
                                 }
                             ]
@@ -669,6 +762,7 @@
                         {
                             id: 'col-mov-1',
                             title: 'Фантастика',
+                            sortBy: 'manual',
                             items: [
                                 {
                                     id: 'item-4',
@@ -678,6 +772,8 @@
                                     status: 'completed',
                                     poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/396/991288.jpg',
                                     meta: '2016 • Sci-Fi',
+                                    creators: ['Matt Duffer', 'Ross Duffer'],
+                                    actors: ['Millie Bobby Brown', 'Finn Wolfhard', 'Winona Ryder', 'David Harbour'],
                                     comment: 'Крутий вайб 80-х і чудовий саундтрек.'
                                 }
                             ]
@@ -694,6 +790,7 @@
                         {
                             id: 'col-game-1',
                             title: 'RPG / Виживання',
+                            sortBy: 'manual',
                             items: [
                                 {
                                     id: 'item-5',
@@ -703,6 +800,8 @@
                                     status: 'completed',
                                     poster: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
                                     meta: 'Steam',
+                                    creators: ['CD PROJEKT RED'],
+                                    actors: ['CD PROJEKT RED'],
                                     comment: 'Найкращі квести та атмосфера темного фентезі.'
                                 },
                                 {
@@ -713,6 +812,8 @@
                                     status: 'favorite',
                                     poster: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/892970/header.jpg',
                                     meta: 'Steam',
+                                    creators: ['Iron Gate AB'],
+                                    actors: ['Coffee Stain Publishing'],
                                     comment: 'Будівництво баз і плавання на драккарі з друзями.'
                                 }
                             ]
@@ -726,7 +827,7 @@
         let currentUser = null;
         let authTabMode = 'signin';
         let cloudSyncTimer = null;
-        let syncState = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+        let syncState = 'local';
 
         let searchQuery = '';
         let sortMode = 'manual';
@@ -736,6 +837,7 @@
         let quickSelectedMeta = {};
         let quickApiOverride = {};
         let draggedCardInfo = null;
+        let modalCachedSuggestions = [];
 
         function normalizeAppData(parsed) {
             if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
@@ -748,6 +850,7 @@
                     else cat.apiType = 'anime';
                 }
                 cat.columns.forEach(col => {
+                    if (!col.sortBy) col.sortBy = 'manual';
                     col.items.forEach(item => {
                         if (item.rating === 0 || item.rating === '' || item.rating === undefined) {
                             item.rating = null;
@@ -756,6 +859,8 @@
                             item.maxRating = 10;
                         }
                         if (!item.status) item.status = 'completed';
+                        if (!Array.isArray(item.creators)) item.creators = [];
+                        if (!Array.isArray(item.actors)) item.actors = [];
                     });
                 });
             });
@@ -785,7 +890,7 @@
             }
         }
 
-        // ЛОГІКА ХМАРНОЇ СИНХРОНІЗАЦІЇ SUPABASE
+        // ХМАРНА СИНХРОНІЗАЦІЯ SUPABASE
         function updateSyncUI(state, customMsg) {
             syncState = state;
             const dot = document.getElementById('sync-dot');
@@ -867,14 +972,12 @@
                 if (error) throw error;
 
                 if (row && row.data && Array.isArray(row.data.categories)) {
-                    // У хмарі вже є збережені списки користувача — завантажуємо їх
                     appData = normalizeAppData(row.data);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                     renderApp();
                     updateSyncUI('synced');
                     showToast('Списки завантажено з хмари!');
                 } else {
-                    // Новий акаунт у хмарі ще порожній — автоматично завантажуємо туди поточні локальні списки
                     const ok = await pushDataToCloud();
                     if (ok) {
                         showToast('Твої поточні списки збережено в хмару!');
@@ -1037,7 +1140,7 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // РОБОТА З ОЦІНКАМИ (ВІЛЬНИЙ ФОРМАТ: 9.9/10 або 57/76)
+        // РОБОТА З ОЦІНКАМИ
         function hasValidRating(item) {
             return item && item.rating !== null && item.rating !== '' && item.rating !== undefined && !isNaN(Number(item.rating));
         }
@@ -1103,6 +1206,7 @@
             applyTheme();
             renderCategoryTabs();
             renderStatusFilters();
+            updateSearchBanner();
             renderBoard();
             lucide.createIcons();
         }
@@ -1164,18 +1268,25 @@
             }).join('');
         }
 
-        function filterAndSortItems(items) {
+        function filterAndSortItems(items, columnSortBy = 'manual') {
             let result = items.filter(item => {
+                const creatorsStr = Array.isArray(item.creators) ? item.creators.join(' ').toLowerCase() : '';
+                const actorsStr = Array.isArray(item.actors) ? item.actors.join(' ').toLowerCase() : '';
                 const matchesSearch = !searchQuery ||
                     item.title.toLowerCase().includes(searchQuery) ||
-                    (item.comment && item.comment.toLowerCase().includes(searchQuery));
+                    (item.comment && item.comment.toLowerCase().includes(searchQuery)) ||
+                    (item.meta && item.meta.toLowerCase().includes(searchQuery)) ||
+                    creatorsStr.includes(searchQuery) ||
+                    actorsStr.includes(searchQuery);
                 const matchesStatus = statusFilter === 'all' || (item.status || 'completed') === statusFilter;
                 return matchesSearch && matchesStatus;
             });
 
-            if (sortMode === 'rating-desc') {
+            const effectiveSort = sortMode !== 'manual' ? sortMode : (columnSortBy || 'manual');
+
+            if (effectiveSort === 'rating-desc') {
                 result = [...result].sort((a, b) => getRatingRatio(b) - getRatingRatio(a));
-            } else if (sortMode === 'rating-asc') {
+            } else if (effectiveSort === 'rating-asc') {
                 result = [...result].sort((a, b) => {
                     const rA = getRatingRatio(a);
                     const rB = getRatingRatio(b);
@@ -1183,8 +1294,14 @@
                     if (rB < 0 && rA >= 0) return -1;
                     return rA - rB;
                 });
-            } else if (sortMode === 'alpha') {
+            } else if (effectiveSort === 'alpha') {
                 result = [...result].sort((a, b) => a.title.localeCompare(b.title, 'uk'));
+            } else if (effectiveSort === 'status') {
+                result = [...result].sort((a, b) => {
+                    const idxA = STATUS_CYCLE_ORDER.indexOf(a.status || 'completed');
+                    const idxB = STATUS_CYCLE_ORDER.indexOf(b.status || 'completed');
+                    return idxA - idxB;
+                });
             }
             return result;
         }
@@ -1217,9 +1334,37 @@
             `;
         }
 
+        function cycleColumnSort(colId) {
+            const activeCat = getActiveCategory();
+            const col = activeCat.columns.find(c => c.id === colId);
+            if (!col) return;
+            const order = ['manual', 'rating-desc', 'status', 'alpha'];
+            const labels = {
+                manual: 'Ручний порядок',
+                'rating-desc': 'За оцінкою ↓',
+                status: 'За статусом',
+                alpha: 'За алфавітом А-Я'
+            };
+            const nextIdx = (order.indexOf(col.sortBy || 'manual') + 1) % order.length;
+            col.sortBy = order[nextIdx];
+            if (sortMode !== 'manual') {
+                sortMode = 'manual';
+                document.getElementById('sort-select').value = 'manual';
+            }
+            saveData();
+            renderApp();
+            showToast(`${col.title}: ${labels[col.sortBy]}`);
+        }
+
         function renderColumnHtml(activeCat, col) {
-            const visibleItems = filterAndSortItems(col.items);
+            const visibleItems = filterAndSortItems(col.items, col.sortBy);
             const currentApi = quickApiOverride[col.id] || activeCat.apiType || 'anime';
+            const colSortBadge = {
+                manual: '↕️',
+                'rating-desc': '★↓',
+                status: '▶️',
+                alpha: 'А-Я'
+            }[col.sortBy || 'manual'] || '↕️';
 
             return `
                 <section
@@ -1227,7 +1372,7 @@
                     ondragover="handleColumnDragOver(event)"
                     ondragleave="handleColumnDragLeave(event)"
                     ondrop="handleColumnDrop(event, '${col.id}')"
-                    class="app-surface border app-border rounded-2xl w-[310px] sm:w-[335px] shrink-0 flex flex-col max-h-[calc(100vh-165px)] shadow-xl transition-all"
+                    class="app-surface border app-border rounded-2xl w-[315px] sm:w-[345px] shrink-0 flex flex-col max-h-[calc(100vh-165px)] shadow-xl transition-all"
                 >
                     <!-- Шапка стовпчика -->
                     <div class="px-3.5 py-3 border-b app-border flex items-center justify-between gap-2">
@@ -1239,9 +1384,14 @@
                                 ${visibleItems.length}
                             </span>
                         </div>
-                        <button onclick="deleteColumn('${col.id}')" title="Видалити стовпчик" class="p-1 rounded-lg app-muted hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="cycleColumnSort('${col.id}')" title="Сортувати цей стовпчик" class="px-2 py-1 rounded-lg app-input border app-border hover:border-indigo-500/60 text-[10px] font-bold app-muted hover:text-indigo-400 transition">
+                                ${colSortBadge}
+                            </button>
+                            <button onclick="deleteColumn('${col.id}')" title="Видалити стовпчик" class="p-1 rounded-lg app-muted hover:text-rose-400 hover:bg-rose-500/10 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Форма швидкого додавання картки -->
@@ -1252,7 +1402,7 @@
                                     type="text"
                                     id="quick-title-${col.id}"
                                     oninput="handleQuickSearchInput('${col.id}', this.value)"
-                                    placeholder="Назва (напр. One Piece)..."
+                                    placeholder="Назва (обкладинка підтягнеться сама)..."
                                     autocomplete="off"
                                     required
                                     class="w-full app-input border rounded-xl pl-2.5 pr-7 py-1.5 text-xs font-medium outline-none"
@@ -1262,18 +1412,20 @@
                                 </div>
                             </div>
 
-                            <!-- Перемикач бази автопошуку -->
-                            <select onchange="setQuickApiSource('${col.id}', this.value)" title="База пошуку постерів" class="app-input border rounded-xl px-1.5 py-1.5 text-[11px] font-semibold outline-none cursor-pointer">
+                            <select onchange="setQuickApiSource('${col.id}', this.value)" title="База пошуку постерів та авторів" class="app-input border rounded-xl px-1.5 py-1.5 text-[11px] font-semibold outline-none cursor-pointer">
                                 <option value="anime" ${currentApi === 'anime' ? 'selected' : ''}>Аніме</option>
                                 <option value="movies" ${currentApi === 'movies' ? 'selected' : ''}>Фільми</option>
                                 <option value="games" ${currentApi === 'games' ? 'selected' : ''}>Ігри</option>
                             </select>
                         </div>
 
+                        <!-- Детектор дублікатів -->
+                        <div id="quick-dup-${col.id}" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium"></div>
+
                         <!-- Випадаючий список підказок з постерами -->
                         <div id="quick-results-${col.id}" class="hidden absolute left-2.5 right-2.5 top-[42px] z-30 app-surface border app-border rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-white/5"></div>
 
-                        <!-- Рядок: Статус + Гнучка оцінка [ Оцінка / Макс ] + Кнопка -->
+                        <!-- Рядок: Статус + Гнучка оцінка + Кнопка -->
                         <div class="flex items-center gap-1.5">
                             <select id="quick-status-${col.id}" class="flex-1 min-w-0 app-input border rounded-xl px-2 py-1.5 text-[11px] font-medium outline-none cursor-pointer">
                                 <option value="watching">▶️ Дивлюсь</option>
@@ -1282,8 +1434,7 @@
                                 <option value="favorite">⭐ Топ</option>
                             </select>
 
-                            <!-- Вільна оцінка [ Оцінка / Макс ] -->
-                            <div class="flex items-center app-input border rounded-xl px-1.5 py-1 shrink-0" title="Вільна оцінка: твій бал / максимум (напр. 9.9/10 або 57/76)">
+                            <div class="flex items-center app-input border rounded-xl px-1.5 py-1 shrink-0" title="Вільна оцінка: твій бал / максимум">
                                 <input type="number" step="any" min="0" id="quick-rating-${col.id}" placeholder="9.9" class="w-10 bg-transparent text-[11px] font-bold text-indigo-400 outline-none text-center">
                                 <span class="text-[11px] font-bold app-muted">/</span>
                                 <input type="number" step="any" min="0.1" id="quick-max-${col.id}" value="10" placeholder="10" class="w-9 bg-transparent text-[11px] font-semibold outline-none text-center">
@@ -1299,17 +1450,27 @@
                     <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
                         ${visibleItems.length === 0
                             ? `<div class="text-center py-8 text-xs app-muted">Поки що порожньо</div>`
-                            : visibleItems.map(item => renderCardHtml(col.id, item)).join('')
+                            : visibleItems.map(item => renderCardHtml(activeCat, col.id, item)).join('')
                         }
                     </div>
                 </section>
             `;
         }
 
-        function renderCardHtml(colId, item) {
+        function renderCardHtml(activeCat, colId, item) {
             const badge = getRatingBadgeStyle(item);
             const st = STATUS_MAP[item.status || 'completed'] || STATUS_MAP.completed;
             const hasComment = item.comment && item.comment.trim().length > 0;
+            const hasMultipleCols = activeCat && activeCat.columns.length > 1;
+            const isGame = activeCat?.apiType === 'games';
+
+            const creatorsList = Array.isArray(item.creators) ? item.creators : [];
+            const actorsList = Array.isArray(item.actors) ? item.actors : [];
+
+            const creditChips = [
+                ...creatorsList.slice(0, 2).map(name => ({ name, icon: isGame ? '🛠️' : '🎬' })),
+                ...actorsList.slice(0, 2).map(name => ({ name, icon: isGame ? '🏢' : '🎭' }))
+            ].slice(0, 3);
 
             return `
                 <article
@@ -1317,7 +1478,7 @@
                     ondragstart="handleCardDragStart(event, '${colId}', '${item.id}')"
                     ondragend="handleCardDragEnd(event)"
                     onclick="openEditItemModal('${colId}', '${item.id}')"
-                    class="app-card border app-border hover:border-indigo-500/60 rounded-xl p-2.5 cursor-pointer transition-all group shadow-sm hover:shadow-md flex gap-2.5 items-start"
+                    class="app-card border app-border hover:border-indigo-500/60 rounded-xl p-2.5 cursor-pointer transition-all group shadow-sm hover:shadow-md flex gap-2.5 items-start relative"
                 >
                     ${item.poster ? `
                         <img
@@ -1333,16 +1494,61 @@
                             <h3 class="font-bold text-xs sm:text-[13px] leading-snug group-hover:text-indigo-400 transition line-clamp-2">
                                 ${escapeHtml(item.title)}
                             </h3>
-                            <span class="px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 ${badge.classes}">
-                                ${badge.text}
-                            </span>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                <!-- Швидкий клік по оцінці -->
+                                <button
+                                    type="button"
+                                    onclick="openQuickRateModal(event, '${colId}', '${item.id}')"
+                                    title="Натисни, щоб швидко змінити оцінку"
+                                    class="px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold hover:scale-105 transition ${badge.classes}"
+                                >
+                                    ${badge.text}
+                                </button>
+
+                                <!-- Кнопка мобільного переміщення між стовпчиками -->
+                                ${hasMultipleCols ? `
+                                    <button
+                                        type="button"
+                                        onclick="openMoveItemModal(event, '${colId}', '${item.id}')"
+                                        title="Перемістити в інший стовпчик"
+                                        class="p-1 rounded-lg app-input border app-border hover:border-indigo-500 app-muted hover:text-indigo-400 transition"
+                                    >
+                                        <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1.5 text-[10px] app-muted">
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/5 font-medium">${st.icon} ${st.label}</span>
-                            ${item.meta ? `<span class="truncate max-w-[120px]">• ${escapeHtml(item.meta)}</span>` : ''}
+                            <!-- Швидке перемикання статусу по кліку -->
+                            <button
+                                type="button"
+                                onclick="cycleItemStatus(event, '${colId}', '${item.id}')"
+                                title="Натисни, щоб змінити статус"
+                                class="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-indigo-500/20 hover:text-indigo-300 font-medium transition"
+                            >
+                                ${st.icon} ${st.label}
+                            </button>
+                            ${item.meta ? `<span class="truncate max-w-[115px]">• ${escapeHtml(item.meta)}</span>` : ''}
                             ${hasComment ? `<span class="text-indigo-400 flex items-center gap-0.5 ml-auto" title="Є коментар"><i data-lucide="message-square" class="w-3 h-3"></i></span>` : ''}
                         </div>
+
+                        <!-- Клікабельні теги режисерів / студій / акторів -->
+                        ${creditChips.length > 0 ? `
+                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                                ${creditChips.map(c => `
+                                    <button
+                                        type="button"
+                                        onclick="filterByPersonOrStudio(event, '${escapeHtml(c.name)}')"
+                                        title="Показати всі тайтли: ${escapeHtml(c.name)}"
+                                        class="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-indigo-500/20 text-[10px] app-muted hover:text-indigo-300 truncate max-w-[125px] transition"
+                                    >
+                                        ${c.icon} ${escapeHtml(c.name)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : ''}
 
                         ${hasComment ? `
                             <p class="text-[11px] app-muted line-clamp-1 italic border-l-2 border-indigo-500/40 pl-2">
@@ -1357,7 +1563,7 @@
         function renderListView(main, activeCat) {
             const rows = [];
             activeCat.columns.forEach(col => {
-                filterAndSortItems(col.items).forEach(item => {
+                filterAndSortItems(col.items, col.sortBy).forEach(item => {
                     rows.push({ col, item });
                 });
             });
@@ -1369,20 +1575,22 @@
                         : rows.map(({ col, item }) => {
                             const badge = getRatingBadgeStyle(item);
                             const st = STATUS_MAP[item.status || 'completed'] || STATUS_MAP.completed;
+                            const allCredits = [...(item.creators || []), ...(item.actors || [])].slice(0, 3);
                             return `
                                 <div onclick="openEditItemModal('${col.id}', '${item.id}')" class="app-surface border app-border hover:border-indigo-500/60 rounded-xl p-3 flex items-center justify-between gap-3 cursor-pointer transition">
                                     <div class="flex items-center gap-3 min-w-0">
                                         ${item.poster ? `<img src="${escapeHtml(item.poster)}" onerror="this.style.display='none'" class="w-10 h-12 rounded-lg object-cover shrink-0">` : ''}
-                                        <div class="min-w-0">
+                                        <div class="min-w-0 space-y-1">
                                             <h4 class="font-bold text-sm truncate">${escapeHtml(item.title)}</h4>
-                                            <div class="flex items-center gap-2 text-[11px] app-muted mt-0.5">
+                                            <div class="flex flex-wrap items-center gap-2 text-[11px] app-muted">
                                                 <span class="px-1.5 py-0.5 rounded app-accent-soft font-semibold">${escapeHtml(col.title)}</span>
-                                                <span>${st.icon} ${st.label}</span>
+                                                <button type="button" onclick="cycleItemStatus(event, '${col.id}', '${item.id}')" class="hover:text-indigo-400">${st.icon} ${st.label}</button>
                                                 ${item.meta ? `<span>• ${escapeHtml(item.meta)}</span>` : ''}
+                                                ${allCredits.length ? `<span>• ${escapeHtml(allCredits.join(', '))}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 ${badge.classes}">${badge.text}</span>
+                                    <button type="button" onclick="openQuickRateModal(event, '${col.id}', '${item.id}')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 ${badge.classes}">${badge.text}</button>
                                 </div>
                             `;
                         }).join('')
@@ -1391,7 +1599,144 @@
             `;
         }
 
-        // ЖИВИЙ ПОШУК ПОСТЕРІВ З АВТОПЕРЕКЛАДОМ КИРИЛИЦІ
+        // ШВИДКІ UX-ДІЇ НА КАРТЦІ
+        function cycleItemStatus(event, colId, itemId) {
+            event.stopPropagation();
+            const activeCat = getActiveCategory();
+            const col = activeCat.columns.find(c => c.id === colId);
+            const item = col?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const currIdx = STATUS_CYCLE_ORDER.indexOf(item.status || 'completed');
+            const nextStatus = STATUS_CYCLE_ORDER[(currIdx + 1) % STATUS_CYCLE_ORDER.length];
+            item.status = nextStatus;
+            saveData();
+            renderApp();
+            const stInfo = STATUS_MAP[nextStatus];
+            showToast(`${stInfo.icon} ${stInfo.label}`);
+        }
+
+        function openQuickRateModal(event, colId, itemId) {
+            event.stopPropagation();
+            const activeCat = getActiveCategory();
+            const col = activeCat.columns.find(c => c.id === colId);
+            const item = col?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('qr-col-id').value = colId;
+            document.getElementById('qr-item-id').value = itemId;
+            document.getElementById('quick-rate-title').textContent = item.title;
+            document.getElementById('qr-val').value = hasValidRating(item) ? item.rating : '';
+            document.getElementById('qr-max').value = Number(item.maxRating) > 0 ? item.maxRating : 10;
+            openModal('quick-rate-modal');
+            setTimeout(() => document.getElementById('qr-val').focus(), 50);
+        }
+
+        function saveQuickRate(event) {
+            event.preventDefault();
+            const colId = document.getElementById('qr-col-id').value;
+            const itemId = document.getElementById('qr-item-id').value;
+            const activeCat = getActiveCategory();
+            const col = activeCat.columns.find(c => c.id === colId);
+            const item = col?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const rawVal = document.getElementById('qr-val').value.trim();
+            const rawMax = Number(document.getElementById('qr-max').value);
+            item.rating = rawVal !== '' && !isNaN(Number(rawVal)) ? Number(rawVal) : null;
+            item.maxRating = rawMax > 0 ? rawMax : 10;
+
+            saveData();
+            closeModal('quick-rate-modal');
+            renderApp();
+            showToast('Оцінку оновлено!');
+        }
+
+        function clearQuickRate() {
+            const colId = document.getElementById('qr-col-id').value;
+            const itemId = document.getElementById('qr-item-id').value;
+            const activeCat = getActiveCategory();
+            const col = activeCat.columns.find(c => c.id === colId);
+            const item = col?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.rating = null;
+            saveData();
+            closeModal('quick-rate-modal');
+            renderApp();
+            showToast('Оцінку прибрано');
+        }
+
+        function openMoveItemModal(event, sourceColId, itemId) {
+            event.stopPropagation();
+            const activeCat = getActiveCategory();
+            const sourceCol = activeCat.columns.find(c => c.id === sourceColId);
+            const item = sourceCol?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('move-item-name').textContent = `Тайтл: «${item.title}»`;
+            const listEl = document.getElementById('move-columns-list');
+            listEl.innerHTML = activeCat.columns
+                .filter(c => c.id !== sourceColId)
+                .map(c => `
+                    <button
+                        type="button"
+                        onclick="moveItemToColumn('${sourceColId}', '${c.id}', '${itemId}')"
+                        class="w-full p-2.5 rounded-xl app-card border app-border hover:border-indigo-500 text-left text-xs font-bold flex items-center justify-between transition"
+                    >
+                        <span>${escapeHtml(c.title)}</span>
+                        <span class="app-muted text-[11px]">${c.items.length} шт. →</span>
+                    </button>
+                `).join('');
+            openModal('move-modal');
+        }
+
+        function moveItemToColumn(sourceColId, targetColId, itemId) {
+            const activeCat = getActiveCategory();
+            const sourceCol = activeCat.columns.find(c => c.id === sourceColId);
+            const targetCol = activeCat.columns.find(c => c.id === targetColId);
+            if (!sourceCol || !targetCol) return;
+
+            const idx = sourceCol.items.findIndex(i => i.id === itemId);
+            if (idx === -1) return;
+
+            const [moved] = sourceCol.items.splice(idx, 1);
+            targetCol.items.unshift(moved);
+            saveData();
+            closeModal('move-modal');
+            renderApp();
+            showToast(`Переміщено у «${targetCol.title}»`);
+        }
+
+        function filterByPersonOrStudio(event, name) {
+            event.stopPropagation();
+            const searchInput = document.getElementById('global-search');
+            if (searchInput) searchInput.value = name;
+            handleSearch(name);
+            showToast(`Фільтр: ${name}`);
+        }
+
+        function clearGlobalSearch() {
+            const searchInput = document.getElementById('global-search');
+            if (searchInput) searchInput.value = '';
+            handleSearch('');
+        }
+
+        function updateSearchBanner() {
+            const banner = document.getElementById('active-filter-banner');
+            const textEl = document.getElementById('active-filter-text');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery) {
+                banner.classList.remove('hidden');
+                textEl.textContent = searchQuery;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
+        // ЖИВИЙ ПОШУК ПОСТЕРІВ + АКТОРІВ / РЕЖИСЕРІВ / СТУДІЙ
         async function translateCyrillicToEnglish(query) {
             const cleaned = query.trim();
             if (!/[а-яА-ЯіІїЇєЄґҐ]/.test(cleaned)) {
@@ -1425,6 +1770,51 @@
             return cleaned;
         }
 
+        async function fetchTvMazeCredits(showId) {
+            if (!showId) return { creators: [], actors: [] };
+            try {
+                const [castRes, crewRes] = await Promise.all([
+                    fetch(`https://api.tvmaze.com/shows/${showId}/cast`),
+                    fetch(`https://api.tvmaze.com/shows/${showId}/crew`)
+                ]);
+                const castJson = castRes.ok ? await castRes.json() : [];
+                const crewJson = crewRes.ok ? await crewRes.json() : [];
+
+                const actors = [...new Set(
+                    castJson.slice(0, 7).map(c => c.person?.name).filter(Boolean)
+                )];
+
+                const directors = crewJson
+                    .filter(c => /director|creator|showrunner/i.test(c.type || ''))
+                    .map(c => c.person?.name)
+                    .filter(Boolean);
+                const creators = [...new Set(directors)].slice(0, 4);
+
+                return { creators, actors };
+            } catch {
+                return { creators: [], actors: [] };
+            }
+        }
+
+        async function fetchSteamGameCredits(steamAppID) {
+            if (!steamAppID) return { creators: [], actors: [] };
+            try {
+                const targetUrl = `https://store.steampowered.com/api/appdetails?appids=${steamAppID}&filters=basic`;
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+                const res = await fetch(proxyUrl);
+                if (!res.ok) return { creators: [], actors: [] };
+                const json = await res.json();
+                const info = json?.[String(steamAppID)]?.data;
+                if (!info) return { creators: [], actors: [] };
+                return {
+                    creators: Array.isArray(info.developers) ? info.developers.slice(0, 3) : [],
+                    actors: Array.isArray(info.publishers) ? info.publishers.slice(0, 2) : []
+                };
+            } catch {
+                return { creators: [], actors: [] };
+            }
+        }
+
         async function fetchMediaSuggestions(rawQuery, source) {
             if (!rawQuery || rawQuery.trim().length < 2) return [];
             const query = await translateCyrillicToEnglish(rawQuery);
@@ -1438,6 +1828,13 @@
                                 coverImage { large medium }
                                 startDate { year }
                                 episodes
+                                studios(isMain: true) { nodes { name } }
+                                staff(perPage: 6, sort: [RELEVANCE, ID]) {
+                                    edges {
+                                        role
+                                        node { name { full } }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1450,11 +1847,22 @@
                 if (!res.ok) return [];
                 const json = await res.json();
                 const list = json?.data?.Page?.media || [];
-                return list.map(m => ({
-                    title: m.title?.english || m.title?.romaji || rawQuery,
-                    poster: m.coverImage?.large || m.coverImage?.medium || '',
-                    meta: [m.startDate?.year, m.episodes ? `${m.episodes} сер.` : ''].filter(Boolean).join(' • ')
-                }));
+                return list.map(m => {
+                    const studios = (m.studios?.nodes || []).map(s => s.name).filter(Boolean);
+                    const staffNames = (m.staff?.edges || [])
+                        .filter(e => /director|original creator/i.test(e.role || ''))
+                        .map(e => e.node?.name?.full)
+                        .filter(Boolean);
+                    const creators = [...new Set([...staffNames, ...studios])].slice(0, 4);
+                    return {
+                        source: 'anime',
+                        title: m.title?.english || m.title?.romaji || rawQuery,
+                        poster: m.coverImage?.large || m.coverImage?.medium || '',
+                        meta: [m.startDate?.year, m.episodes ? `${m.episodes} сер.` : ''].filter(Boolean).join(' • '),
+                        creators,
+                        actors: []
+                    };
+                });
             }
 
             if (source === 'movies') {
@@ -1465,9 +1873,13 @@
                     const s = entry.show || {};
                     const year = s.premiered ? s.premiered.slice(0, 4) : '';
                     return {
+                        source: 'movies',
+                        showId: s.id,
                         title: s.name || rawQuery,
                         poster: s.image?.medium || s.image?.original || '',
-                        meta: [year, s.status].filter(Boolean).join(' • ')
+                        meta: [year, s.status].filter(Boolean).join(' • '),
+                        creators: [],
+                        actors: []
                     };
                 });
             }
@@ -1477,15 +1889,33 @@
                 if (!res.ok) return [];
                 const list = await res.json();
                 return list.map(g => ({
+                    source: 'games',
+                    steamAppID: g.steamAppID || null,
                     title: g.external || rawQuery,
                     poster: g.steamAppID
                         ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.steamAppID}/header.jpg`
                         : (g.thumb || ''),
-                    meta: g.steamAppID ? 'Steam' : (g.cheapest ? `від $${g.cheapest}` : 'PC')
+                    meta: g.steamAppID ? 'Steam' : (g.cheapest ? `від $${g.cheapest}` : 'PC'),
+                    creators: [],
+                    actors: []
                 }));
             }
 
             return [];
+        }
+
+        async function enrichSuggestionCredits(item) {
+            if (!item) return { creators: [], actors: [] };
+            if (item.source === 'movies' && item.showId) {
+                return await fetchTvMazeCredits(item.showId);
+            }
+            if (item.source === 'games' && item.steamAppID) {
+                return await fetchSteamGameCredits(item.steamAppID);
+            }
+            return {
+                creators: item.creators || [],
+                actors: item.actors || []
+            };
         }
 
         function setQuickApiSource(colId, source) {
@@ -1496,8 +1926,32 @@
             }
         }
 
+        function checkDuplicateTitle(colId, rawTitle) {
+            const dupBox = document.getElementById(`quick-dup-${colId}`);
+            if (!dupBox) return;
+            const clean = rawTitle.trim().toLowerCase();
+            if (clean.length < 2) {
+                dupBox.classList.add('hidden');
+                return;
+            }
+            const activeCat = getActiveCategory();
+            const foundInCols = [];
+            activeCat.columns.forEach(c => {
+                if (c.items.some(it => it.title.trim().toLowerCase() === clean)) {
+                    foundInCols.push(c.title);
+                }
+            });
+            if (foundInCols.length > 0) {
+                dupBox.textContent = `⚠️ Вже є у списку: ${foundInCols.join(', ')}`;
+                dupBox.classList.remove('hidden');
+            } else {
+                dupBox.classList.add('hidden');
+            }
+        }
+
         function handleQuickSearchInput(colId, value) {
-            quickSelectedMeta[colId] = { poster: '', meta: '' };
+            quickSelectedMeta[colId] = null;
+            checkDuplicateTitle(colId, value);
             clearTimeout(quickSearchTimers[colId]);
 
             const resultsBox = document.getElementById(`quick-results-${colId}`);
@@ -1543,19 +1997,33 @@
                 } finally {
                     if (spinner) spinner.classList.add('hidden');
                 }
-            }, 420);
+            }, 400);
         }
 
-        function selectQuickSuggestion(colId, item) {
+        async function selectQuickSuggestion(colId, item) {
             const input = document.getElementById(`quick-title-${colId}`);
             const resultsBox = document.getElementById(`quick-results-${colId}`);
             if (input) input.value = item.title;
-            quickSelectedMeta[colId] = { poster: item.poster || '', meta: item.meta || '' };
+            checkDuplicateTitle(colId, item.title);
             if (resultsBox) resultsBox.classList.add('hidden');
-            showToast('Постер підтягнуто!');
+
+            quickSelectedMeta[colId] = {
+                poster: item.poster || '',
+                meta: item.meta || '',
+                creators: item.creators || [],
+                actors: item.actors || []
+            };
+            showToast('Постер вибрано!');
+
+            const credits = await enrichSuggestionCredits(item);
+            if (quickSelectedMeta[colId]) {
+                if (credits.creators?.length) quickSelectedMeta[colId].creators = credits.creators;
+                if (credits.actors?.length) quickSelectedMeta[colId].actors = credits.actors;
+            }
         }
 
-        function submitQuickAdd(event, colId) {
+        // АВТОМАТИЧНЕ ДОДАВАННЯ ОБКЛАДИНКИ ТА КОМАНДИ ПРИ СТВОРЕННІ КАРТКИ
+        async function submitQuickAdd(event, colId) {
             event.preventDefault();
             const titleInput = document.getElementById(`quick-title-${colId}`);
             const ratingInput = document.getElementById(`quick-rating-${colId}`);
@@ -1574,27 +2042,54 @@
             const rawMax = Number(maxInput.value);
             const parsedMax = rawMax > 0 ? rawMax : 10;
 
-            const metaObj = quickSelectedMeta[colId] || { poster: '', meta: '' };
+            const preselected = quickSelectedMeta[colId];
+            const source = quickApiOverride[colId] || activeCat.apiType || 'anime';
+            const newItemId = generateId('item');
 
-            col.items.unshift({
-                id: generateId('item'),
+            const newItem = {
+                id: newItemId,
                 title,
                 rating: parsedRating,
                 maxRating: parsedMax,
                 status: statusSelect.value || 'completed',
-                poster: metaObj.poster || '',
-                meta: metaObj.meta || '',
+                poster: preselected?.poster || '',
+                meta: preselected?.meta || '',
+                creators: preselected?.creators || [],
+                actors: preselected?.actors || [],
                 comment: ''
-            });
+            };
 
-            quickSelectedMeta[colId] = { poster: '', meta: '' };
+            col.items.unshift(newItem);
+            quickSelectedMeta[colId] = null;
             saveData();
             renderApp();
-            showToast('Тайтл додано!');
+            showToast(preselected?.poster ? 'Тайтл додано з обкладинкою!' : 'Тайтл додано, шукаю обкладинку...');
+
+            // Якщо користувач просто ввів назву і натиснув Enter — автоматично підтягуємо найкращий варіант на фоні
+            if (!preselected) {
+                try {
+                    const suggestions = await fetchMediaSuggestions(title, source);
+                    if (suggestions.length > 0) {
+                        const best = suggestions[0];
+                        const credits = await enrichSuggestionCredits(best);
+                        const targetItem = col.items.find(i => i.id === newItemId);
+                        if (targetItem) {
+                            if (!targetItem.poster && best.poster) targetItem.poster = best.poster;
+                            if (!targetItem.meta && best.meta) targetItem.meta = best.meta;
+                            if (credits.creators?.length) targetItem.creators = credits.creators;
+                            if (credits.actors?.length) targetItem.actors = credits.actors;
+                            saveData();
+                            renderApp();
+                        }
+                    }
+                } catch (e) {
+                    console.error('Автопідтягування обкладинки:', e);
+                }
+            }
         }
 
-        // МОДАЛКА РЕДАГУВАННЯ КАРТКИ
-        function openEditItemModal(colId, itemId) {
+        // МОДАЛКА РЕДАГУВАННЯ КАРТКИ + ЗАМІНА/ВИДАЛЕННЯ ОБКЛАДИНКИ + ТЕГИ
+        async function openEditItemModal(colId, itemId) {
             const activeCat = getActiveCategory();
             const col = activeCat.columns.find(c => c.id === colId);
             if (!col) return;
@@ -1609,11 +2104,20 @@
             document.getElementById('edit-item-status').value = item.status || 'completed';
             document.getElementById('edit-item-comment').value = item.comment || '';
             document.getElementById('edit-api-source').value = activeCat.apiType || 'anime';
-            document.getElementById('modal-search-results').classList.add('hidden');
+
+            document.getElementById('edit-item-creators').value = (item.creators || []).join(', ');
+            document.getElementById('edit-item-actors').value = (item.actors || []).join(', ');
+
+            const isGame = activeCat.apiType === 'games';
+            document.getElementById('label-edit-creators').textContent = isGame ? '🛠️ Студія-розробник (Developer)' : '🎬 Режисер / Студія';
+            document.getElementById('label-edit-actors').textContent = isGame ? '🏢 Видавець (Publisher)' : '🎭 Основні актори';
 
             document.getElementById('edit-item-rating').value = hasValidRating(item) ? item.rating : '';
             document.getElementById('edit-item-max-rating').value = Number(item.maxRating) > 0 ? item.maxRating : 10;
+
             updateModalRatingPreview();
+            syncModalPosterPreview();
+            renderModalCreditTags();
 
             const colSelect = document.getElementById('edit-item-column');
             colSelect.innerHTML = activeCat.columns.map(c =>
@@ -1621,6 +2125,66 @@
             ).join('');
 
             openModal('item-modal');
+            searchPosterInModal();
+        }
+
+        function syncModalPosterPreview() {
+            const url = document.getElementById('edit-item-poster').value.trim();
+            const img = document.getElementById('edit-poster-preview');
+            const placeholder = document.getElementById('edit-poster-placeholder');
+            const removeBtn = document.getElementById('remove-poster-btn');
+
+            if (url) {
+                img.src = url;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function removeModalPoster() {
+            document.getElementById('edit-item-poster').value = '';
+            syncModalPosterPreview();
+            showToast('Обкладинку прибрано');
+        }
+
+        function renderModalCreditTags() {
+            const box = document.getElementById('edit-credits-tags');
+            if (!box) return;
+            const creators = document.getElementById('edit-item-creators').value.split(',').map(s => s.trim()).filter(Boolean);
+            const actors = document.getElementById('edit-item-actors').value.split(',').map(s => s.trim()).filter(Boolean);
+            const isGame = document.getElementById('edit-api-source').value === 'games';
+
+            if (creators.length === 0 && actors.length === 0) {
+                box.innerHTML = `<span class="text-[11px] app-muted">Теги з'являться автоматично або після введення нижче</span>`;
+                return;
+            }
+
+            box.innerHTML = [
+                ...creators.map(name => `
+                    <button type="button" onclick="searchCreditFromModal('${escapeHtml(name)}')" class="px-2 py-0.5 rounded-lg app-accent-soft text-[11px] font-semibold hover:opacity-80 transition">
+                        ${isGame ? '🛠️' : '🎬'} ${escapeHtml(name)}
+                    </button>
+                `),
+                ...actors.map(name => `
+                    <button type="button" onclick="searchCreditFromModal('${escapeHtml(name)}')" class="px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-medium hover:bg-indigo-500/20 transition">
+                        ${isGame ? '🏢' : '🎭'} ${escapeHtml(name)}
+                    </button>
+                `)
+            ].join('');
+        }
+
+        function searchCreditFromModal(name) {
+            closeModal('item-modal');
+            const searchInput = document.getElementById('global-search');
+            if (searchInput) searchInput.value = name;
+            handleSearch(name);
+            showToast(`Пошук у колекції: ${name}`);
         }
 
         function setModalScale(scale) {
@@ -1662,31 +2226,35 @@
             const resultsBox = document.getElementById('modal-search-results');
             const btn = document.getElementById('modal-search-btn');
 
-            if (!title) {
-                showToast('Введи назву для пошуку');
-                return;
-            }
+            if (!title) return;
 
             btn.disabled = true;
             btn.classList.add('opacity-50');
             try {
                 const items = await fetchMediaSuggestions(title, source);
+                modalCachedSuggestions = items;
                 if (items.length === 0) {
-                    resultsBox.innerHTML = `<div class="p-3 text-xs app-muted text-center">Нічого не знайдено</div>`;
+                    resultsBox.innerHTML = `<div class="p-2.5 text-xs app-muted text-center">Варіантів у базі не знайдено</div>`;
                 } else {
-                    resultsBox.innerHTML = items.map(it => `
-                        <button
-                            type="button"
-                            onclick='applyModalPoster(${JSON.stringify(it).replace(/'/g, "&#39;")})'
-                            class="w-full p-2 flex items-center gap-2.5 hover:bg-indigo-500/15 text-left transition"
-                        >
-                            ${it.poster ? `<img src="${escapeHtml(it.poster)}" class="w-8 h-11 rounded object-cover shrink-0">` : ''}
-                            <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${escapeHtml(it.title)}</div>
-                                <div class="text-[10px] app-muted">${escapeHtml(it.meta || '')}</div>
-                            </div>
-                        </button>
-                    `).join('');
+                    resultsBox.innerHTML = `
+                        <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider app-muted bg-black/20">
+                            Натисни, щоб обрати іншу обкладинку:
+                        </div>
+                        ${items.map((it, idx) => `
+                            <button
+                                type="button"
+                                onclick="applyModalPosterByIndex(${idx})"
+                                class="w-full p-2 flex items-center gap-2.5 hover:bg-indigo-500/15 text-left transition"
+                            >
+                                ${it.poster ? `<img src="${escapeHtml(it.poster)}" onerror="this.style.display='none'" class="w-8 h-11 rounded object-cover shrink-0 bg-black/30">` : ''}
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold truncate">${escapeHtml(it.title)}</div>
+                                    <div class="text-[10px] app-muted">${escapeHtml(it.meta || '')}</div>
+                                </div>
+                                <span class="text-[10px] font-bold text-indigo-400 shrink-0">Обрати</span>
+                            </button>
+                        `).join('')}
+                    `;
                 }
                 resultsBox.classList.remove('hidden');
             } catch (e) {
@@ -1697,11 +2265,25 @@
             }
         }
 
-        function applyModalPoster(item) {
-            if (item.poster) document.getElementById('edit-item-poster').value = item.poster;
+        async function applyModalPosterByIndex(idx) {
+            const item = modalCachedSuggestions[idx];
+            if (!item) return;
+
+            if (item.poster) {
+                document.getElementById('edit-item-poster').value = item.poster;
+                syncModalPosterPreview();
+            }
             if (item.meta) document.getElementById('edit-item-meta').value = item.meta;
-            document.getElementById('modal-search-results').classList.add('hidden');
-            showToast('Постер застосовано!');
+            showToast('Нову обкладинку обрано!');
+
+            const credits = await enrichSuggestionCredits(item);
+            if (credits.creators?.length) {
+                document.getElementById('edit-item-creators').value = credits.creators.join(', ');
+            }
+            if (credits.actors?.length) {
+                document.getElementById('edit-item-actors').value = credits.actors.join(', ');
+            }
+            renderModalCreditTags();
         }
 
         function saveEditedItem(event) {
@@ -1723,6 +2305,11 @@
             const rawMax = Number(document.getElementById('edit-item-max-rating').value);
             const parsedMax = rawMax > 0 ? rawMax : 10;
 
+            const creators = document.getElementById('edit-item-creators').value
+                .split(',').map(s => s.trim()).filter(Boolean);
+            const actors = document.getElementById('edit-item-actors').value
+                .split(',').map(s => s.trim()).filter(Boolean);
+
             const updated = {
                 ...oldCol.items[idx],
                 title: document.getElementById('edit-item-title').value.trim(),
@@ -1731,6 +2318,8 @@
                 status: document.getElementById('edit-item-status').value,
                 rating: parsedRating,
                 maxRating: parsedMax,
+                creators,
+                actors,
                 comment: document.getElementById('edit-item-comment').value.trim()
             };
 
@@ -1831,7 +2420,7 @@
                 apiType,
                 isDefault: false,
                 columns: [
-                    { id: generateId('col'), title: 'Основний список', items: [] }
+                    { id: generateId('col'), title: 'Основний список', sortBy: 'manual', items: [] }
                 ]
             };
 
@@ -1863,7 +2452,7 @@
             const title = document.getElementById('new-column-title').value.trim();
             if (!title) return;
             const activeCat = getActiveCategory();
-            activeCat.columns.push({ id: generateId('col'), title, items: [] });
+            activeCat.columns.push({ id: generateId('col'), title, sortBy: 'manual', items: [] });
             saveData();
             closeModal('column-modal');
             renderApp();
@@ -1914,6 +2503,7 @@
         // ФІЛЬТРИ, ПОШУК ТА ВИГЛЯД
         function handleSearch(val) {
             searchQuery = val.trim().toLowerCase();
+            updateSearchBanner();
             renderBoard();
             lucide.createIcons();
         }
