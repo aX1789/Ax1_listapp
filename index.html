@@ -87,6 +87,18 @@
             color: var(--text-muted);
         }
 
+        /* Безпечне центрування стовпчиків при малій кількості списків */
+        .board-columns-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            height: 100%;
+            min-width: 100%;
+            width: max-content;
+            margin: 0 auto;
+            justify-content: safe center;
+        }
+
         /* Кастомний скролбар */
         ::-webkit-scrollbar {
             width: 6px;
@@ -158,7 +170,7 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button onclick="openShareModal()" title="Згенерувати картинку Топ-5 для соцмереж" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition active:scale-95">
                         <span>🏆</span>
-                        <span class="hidden sm:inline">Топ-5 картка</span>
+                        <span class="hidden sm:inline">Топ-5</span>
                     </button>
 
                     <button onclick="openStatsModal()" title="Статистика колекції" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border theme-border text-xs font-medium transition active:scale-95">
@@ -219,7 +231,7 @@
                     </select>
 
                     <button onclick="requestAddColumn()" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-semibold whitespace-nowrap transition active:scale-95">
-                        <span>+ Додати стовпчик (жанр)</span>
+                        <span>+ Додати стовпчик</span>
                     </button>
 
                     <!-- Керування кастомною категорією -->
@@ -238,7 +250,7 @@
 
     <!-- РОБОЧА ОБЛАСТЬ (КАНБАН-ДОШКА АБО СПИСОК) -->
     <main id="board-container" class="flex-1 overflow-x-auto overflow-y-hidden p-3 sm:p-5 snap-x snap-mandatory sm:snap-none">
-        <div id="columns-wrapper" class="flex items-start gap-4 h-full">
+        <div id="columns-wrapper" class="board-columns-layout">
             <!-- Генерується через JS -->
         </div>
     </main>
@@ -360,13 +372,13 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНЕ ВІКНО 2: ГЕНЕРАТОР КАРТКИ "🏆 ТОП-5 КАРТКА" -->
+    <!-- МОДАЛЬНЕ ВІКНО 2: ГЕНЕРАТОР КАРТКИ "🏆 ТОП-5" -->
     <div id="share-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'share-modal')">
         <div class="bg-dark-850 border theme-border rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden modal-animate flex flex-col max-h-[94vh]">
             <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between bg-dark-900/70">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">🏆</span>
-                    <h3 class="font-bold text-sm sm:text-base">Генератор «Топ-5 картка» для соцмереж</h3>
+                    <h3 class="font-bold text-sm sm:text-base">Генератор «Топ-5» для соцмереж</h3>
                 </div>
                 <button onclick="closeModal('share-modal')" class="p-1.5 rounded-lg theme-text-muted hover:text-indigo-400 hover:bg-dark-800 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -392,9 +404,9 @@
                         <div>
                             <label class="block font-medium theme-text-muted mb-1">Тема картки</label>
                             <select id="share-theme-select" onchange="renderShareCardCanvas()" class="w-full bg-dark-900 border theme-border rounded-xl px-2.5 py-2 text-xs font-medium outline-none focus:border-indigo-500">
-                                <option value="premium">Dark Neon</option>
-                                <option value="cyberpunk">Cyberpunk</option>
-                                <option value="gold">Gold Luxury</option>
+                                <option value="premium">Dark Slate</option>
+                                <option value="cyberpunk">Cyberpunk Neon</option>
+                                <option value="gold">Royal Gold</option>
                             </select>
                         </div>
                     </div>
@@ -570,7 +582,7 @@
         const CLOUD_CONFIG_KEY = 'mediashelf_cloud_cfg_v1';
 
         const STATUS_CONFIG = {
-            all:       { label: 'Усі', icon: '📋', badgeClass: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
+            all:       { label: 'Всі', icon: '📋', badgeClass: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
             watching:  { label: 'Дивлюсь / Граю', icon: '▶️', badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30' },
             planned:   { label: 'Заплановано', icon: '📌', badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
             completed: { label: 'Завершено', icon: '✅', badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
@@ -634,11 +646,6 @@
                                     comment: 'Дуже атмосферне та спокійне фентезі про плин часу.'
                                 }
                             ]
-                        },
-                        {
-                            id: 'col-anime-3',
-                            title: 'Ісекай',
-                            items: []
                         }
                     ]
                 },
@@ -717,21 +724,6 @@
                                     comment: 'Атмосфера вікінгів, будівництво баз і дослідження морів.'
                                 }
                             ]
-                        },
-                        {
-                            id: 'col-game-3',
-                            title: 'Кіберспорт',
-                            items: [
-                                {
-                                    id: 'item-8',
-                                    title: 'Dota 2',
-                                    rating: 8,
-                                    status: 'watching',
-                                    poster: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/header.jpg',
-                                    meta: 'Steam',
-                                    comment: 'Вічна класика для вечірніх каток.'
-                                }
-                            ]
                         }
                     ]
                 }
@@ -744,6 +736,7 @@
         let statusFilter = 'all';
         let sortMode = 'default';
         let activeAddColumnId = null;
+        let quickAutoSearchEnabled = true;
         let quickSelectedMeta = { poster: '', meta: '' };
         let quickSelectedSource = 'anime';
         let editingContext = null;
@@ -849,7 +842,7 @@
         }
 
         // ==========================================
-        // 3. РЕНДЕРИНГ ІНТЕРФЕЙСУ
+        // 3. РЕНДЕРИНГ ІНТЕРФЕЙСУ ТА РОЗУМНЕ ЦЕНТРУВАННЯ
         // ==========================================
         function renderApp() {
             applyTheme(appData.theme || 'dark');
@@ -955,13 +948,16 @@
             if (!activeCat) return;
 
             const isListView = appData.viewMode === 'list';
+            const colCount = activeCat.columns.length;
+            const isFewColumns = colCount <= 3;
 
             if (isListView) {
                 container.className = 'flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6';
                 wrapper.className = 'max-w-4xl mx-auto space-y-6 pb-10';
             } else {
                 container.className = 'flex-1 overflow-x-auto overflow-y-hidden p-3 sm:p-5 snap-x snap-mandatory sm:snap-none';
-                wrapper.className = 'flex items-start gap-4 h-full';
+                // Використовуємо board-columns-layout із safe center + mx-auto w-fit max-w-full для плавного центрування 1-3 колонок
+                wrapper.className = `board-columns-layout ${isFewColumns ? 'sm:justify-center' : ''}`;
             }
 
             let html = activeCat.columns.map(col => {
@@ -991,7 +987,7 @@
                         ondragover="handleDragOver(event, '${col.id}')"
                         ondragleave="handleDragLeave(event, '${col.id}')"
                         ondrop="handleDrop(event, '${col.id}')"
-                        class="${isListView ? 'w-full' : 'w-[86vw] sm:w-[335px] shrink-0 max-h-full snap-center'} bg-dark-900/95 border theme-border rounded-2xl flex flex-col shadow-xl transition-colors">
+                        class="${isListView ? 'w-full' : 'w-[86vw] sm:w-[340px] shrink-0 max-h-full snap-center'} bg-dark-900/95 border theme-border rounded-2xl flex flex-col shadow-xl transition-colors">
 
                         <!-- Шапка стовпчика -->
                         <div class="px-3.5 py-2.5 border-b theme-border flex items-center justify-between gap-2 group">
@@ -1023,9 +1019,11 @@
                         <div class="p-2.5 pt-1 border-t theme-border">
                             ${isAddingHere ? `
                                 <form onsubmit="submitQuickAdd(event, '${col.id}')" class="bg-dark-850 border border-indigo-500/50 rounded-xl p-2.5 space-y-2 shadow-inner relative">
-                                    <!-- Явний вибір бази пошуку постера -->
+                                    <!-- Явний вибір бази пошуку постера та перемикач автопошуку -->
                                     <div class="flex items-center justify-between gap-1.5">
-                                        <span class="text-[10px] font-semibold theme-text-muted">База постерів:</span>
+                                        <button type="button" onclick="toggleQuickAutoSearch('${col.id}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-md border transition ${quickAutoSearchEnabled ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-400' : 'bg-dark-900 theme-border theme-text-muted'}">
+                                            ${quickAutoSearchEnabled ? '✨ Автопошук: УВІМК' : 'Автопошук: ВИМК'}
+                                        </button>
                                         <select id="quick-api-source-${col.id}" onchange="onQuickSourceChange(this.value, '${col.id}')" class="bg-dark-900 border theme-border rounded-lg px-2 py-0.5 text-[11px] font-semibold text-indigo-400 outline-none cursor-pointer">
                                             <option value="anime" ${quickSelectedSource === 'anime' ? 'selected' : ''}>🎌 Аніме</option>
                                             <option value="movies" ${quickSelectedSource === 'movies' ? 'selected' : ''}>🎬 Фільми/Серіали</option>
@@ -1093,10 +1091,10 @@
             }).join('');
 
             html += `
-                <div class="${isListView ? 'w-full' : 'w-[80vw] sm:w-[300px] shrink-0 snap-center'}">
+                <div class="${isListView ? 'w-full' : 'w-[80vw] sm:w-[270px] shrink-0 snap-center'}">
                     <button onclick="requestAddColumn()" class="w-full py-3.5 px-4 rounded-2xl bg-dark-900/50 hover:bg-dark-900 border border-dashed theme-border hover:border-indigo-500/50 theme-text-muted hover:text-indigo-400 text-sm font-medium flex items-center justify-center gap-2 transition group">
                         <span class="w-6 h-6 rounded-lg bg-dark-800 group-hover:bg-indigo-500/20 flex items-center justify-center text-indigo-400 transition">+</span>
-                        <span>+ Додати стовпчик (жанр)</span>
+                        <span>Додати стовпчик</span>
                     </button>
                 </div>
             `;
@@ -1251,7 +1249,7 @@
         }
 
         // ==========================================
-        // 5. ПЕРЕКЛАД КИРИЛИЦІ ТА ПОШУК ПО API (ANILIST / TVMAZE / CHEAPSHARK STEAM)
+        // 5. ПЕРЕКЛАД КИРИЛИЦІ ТА ПОШУК ПО API
         // ==========================================
         async function translateCyrillicToEnglish(query) {
             const cleaned = query.trim();
@@ -1289,10 +1287,9 @@
                             }
                             coverImage {
                                 large
+                                medium
                             }
-                            startDate {
-                                year
-                            }
+                            seasonYear
                             episodes
                         }
                     }
@@ -1314,12 +1311,12 @@
             const mediaList = json?.data?.Page?.media || [];
             return mediaList.map(m => {
                 const title = m.title?.english || m.title?.romaji || 'Без назви';
-                const year = m.startDate?.year ? String(m.startDate.year) : '';
+                const year = m.seasonYear ? String(m.seasonYear) : '';
                 const eps = m.episodes ? `${m.episodes} сер.` : '';
                 const meta = [year, eps].filter(Boolean).join(' • ');
                 return {
                     title,
-                    poster: m.coverImage?.large || '',
+                    poster: m.coverImage?.large || m.coverImage?.medium || '',
                     meta: meta || 'Аніме'
                 };
             });
@@ -1343,7 +1340,7 @@
         }
 
         async function searchGamesCheapShark(query) {
-            const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=6`);
+            const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=8`);
             if (!res.ok) throw new Error('CheapShark HTTP ' + res.status);
             const data = await res.json();
             return (Array.isArray(data) ? data : []).map(game => {
@@ -1390,6 +1387,11 @@
             }
         }
 
+        function toggleQuickAutoSearch(colId) {
+            quickAutoSearchEnabled = !quickAutoSearchEnabled;
+            renderBoard();
+        }
+
         function onQuickSourceChange(newSource, colId) {
             quickSelectedSource = newSource;
             const input = document.getElementById(`quick-title-${colId}`);
@@ -1409,7 +1411,7 @@
             const dropdown = document.getElementById(`quick-api-dropdown-${colId}`);
             if (!dropdown) return;
 
-            if (val.trim().length < 2) {
+            if (!quickAutoSearchEnabled || val.trim().length < 2) {
                 dropdown.classList.add('hidden');
                 dropdown.innerHTML = '';
                 return;
@@ -1459,7 +1461,7 @@
                 `).join('');
                 dropdown.classList.remove('hidden');
             } finally {
-                // Спінер уже замінено результатами або повідомленням
+                // Спінер завжди замінюється результатом або повідомленням
             }
         }
 
@@ -1889,7 +1891,7 @@
         }
 
         // ==========================================
-        // 7. ГЕНЕРАТОР "🏆 ТОП-5 КАРТКА" (CANVAS)
+        // 7. ГЕНЕРАТОР "🏆 ТОП-5" (CANVAS)
         // ==========================================
         function openShareModal() {
             const catSelect = document.getElementById('share-category-select');
